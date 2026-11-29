@@ -145,14 +145,38 @@ function checkedInToday(html) {
 }
 
 // 收集全部账号：账号1/2/3（固定栏位）+ 多账号文本框（每行一个完整 Cookie）
-// 账号名称：固定栏位用 dylan_name(+2/+3)，多账号行首加 名字|，不填显示 账号N
-// 多账号行首的 名字| 前缀：如 小号|账号；密码，不填则显示 账号N
+// 账号名称：固定栏位用 dylan_name(+2/+3)，多账号行首加 名字和一个中文分号，不填显示 账号N
+// 多账号行首的 名字； 前缀：如 小号；账号；密码，不填则显示 账号N（以前 名字| 的写法也还能用）
+// 名字和账号之间用中文分号隔开：小号；账号；密码 / 小号；Cookie / 小号；Token
+// 账号本身也用中文分号，所以只有剩下那段像一个完整账号、且名字那段不像账号的一部分时，才把第一个中文分号当名字分隔
+// 名字里不要带 @、= 号；密码里有 = 号或中文分号的账号，还用老写法 名字|账号
+function looksLikeCred(rest, nm, allowToken) {
+  if (!nm || !rest) return false;
+  if (nm.indexOf("=") !== -1 || nm.indexOf(";") !== -1 || nm.indexOf("@") !== -1) return false;
+  if (nm.length > 20) return false;
+  var parts = rest.split("；");
+  if (parts.length >= 2) {
+    for (var i = 0; i < parts.length; i++) if (!parts[i].trim()) return false;
+    return true;
+  }
+  if (rest.indexOf("=") !== -1 && rest.length >= 10) return true; // Cookie
+  if (allowToken !== true) return false;
+  return rest.length >= 10 && rest.indexOf(" ") === -1 && rest.indexOf("　") === -1 && rest.indexOf(";") === -1; // 裸 Token
+}
+
 function splitName(line) {
   var bar = line.indexOf("|");
   if (bar > 0) {
     var nm = line.slice(0, bar).trim();
     var rest = line.slice(bar + 1).trim();
     if (nm && rest && nm.length <= 20 && nm.indexOf("=") === -1 && nm.indexOf(";") === -1 && nm.indexOf("\uFF1B") === -1) return { name: nm, rest: rest };
+  }
+  // 名字用中文分号隔开：小号；账号；密码 / 小号；Cookie（名字里不要带 @、= 号）
+  var semi = line.indexOf("；");
+  if (semi > 0) {
+    var nm2 = line.slice(0, semi).trim();
+    var rest2 = line.slice(semi + 1).trim();
+    if (looksLikeCred(rest2, nm2)) return { name: nm2, rest: rest2 };
   }
   return { name: "", rest: line };
 }

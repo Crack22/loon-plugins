@@ -1,6 +1,6 @@
 // 胖乖商城每日签到：Cookie 抓取方式（登录有滑块拼图验证，脚本不做账号密码登录）
 // 账号1/2/3：pangguai_cookie(+2/+3)，打开签到页自动抓取到账号1，或在 BoxJs 里粘贴完整 Cookie
-// 多账号：pangguai_accounts，每行一个完整 Cookie；行首加 名字| 可自定义通知里的名字
+// 多账号：pangguai_accounts，每行一个完整 Cookie；行首加 名字和一个中文分号可自定义通知里的名字（以前 名字| 的写法也还能用）
 // 通知：固定账号名 pangguai_name(+2/+3)，不填显示 账号1/2/3
 // 店铺：胖乖商城，kdt_id=104032310，checkin_id 在签到页 HTML 里（"checkin_id":2176822），取不到时用 2176822 兜底
 // 状态：GET /wscump/checkin/get_activity_by_yzuid_v2.json?checkinId={id}&kdt_id=104032310
@@ -152,6 +152,23 @@ function htmlHeaders(acct) {
 }
 
 // 收集全部账号：账号1/2/3（固定栏位）+ 多账号文本框（每行一个完整 Cookie）
+// 名字和账号之间用中文分号隔开：小号；账号；密码 / 小号；Cookie / 小号；Token
+// 账号本身也用中文分号，所以只有剩下那段像一个完整账号、且名字那段不像账号的一部分时，才把第一个中文分号当名字分隔
+// 名字里不要带 @、= 号；密码里有 = 号或中文分号的账号，还用老写法 名字|账号
+function looksLikeCred(rest, nm, allowToken) {
+  if (!nm || !rest) return false;
+  if (nm.indexOf("=") !== -1 || nm.indexOf(";") !== -1 || nm.indexOf("@") !== -1) return false;
+  if (nm.length > 20) return false;
+  var parts = rest.split("；");
+  if (parts.length >= 2) {
+    for (var i = 0; i < parts.length; i++) if (!parts[i].trim()) return false;
+    return true;
+  }
+  if (rest.indexOf("=") !== -1 && rest.length >= 10) return true; // Cookie
+  if (allowToken !== true) return false;
+  return rest.length >= 10 && rest.indexOf(" ") === -1 && rest.indexOf("　") === -1 && rest.indexOf(";") === -1; // 裸 Token
+}
+
 function collectAccounts() {
   var list = [];
   for (var n = 0; n < 3; n++) {
@@ -173,6 +190,14 @@ function collectAccounts() {
       var nm = line.slice(0, bar).trim();
       var rest = line.slice(bar + 1).trim();
       if (nm && rest) { label = nm; cred = rest; }
+    } else {
+      // 名字用中文分号隔开：小号；账号；密码 / 小号；Cookie / 小号；Token（名字里不要带 @、= 号）
+      var semi = line.indexOf("；");
+      if (semi > 0) {
+        var nm2 = line.slice(0, semi).trim();
+        var rest2 = line.slice(semi + 1).trim();
+        if (looksLikeCred(rest2, nm2, false)) { label = nm2; cred = rest2; }
+      }
     }
     if (!cred) continue;
     list.push({ label: label, cookie: cred });

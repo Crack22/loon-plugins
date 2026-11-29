@@ -1,6 +1,6 @@
 // ChaPanda 每日签到：x-admin-token 抓取方式（登录还要 Telegram 二次确认，脚本不做账号密码登录）
 // 账号1/2/3：chapanda_token(+2/+3)，打开门户自动抓取到账号1，或在 BoxJs 里粘贴 x-admin-token
-// 多账号：chapanda_accounts，每行一个 x-admin-token；行首加 名字| 可自定义通知里的名字
+// 多账号：chapanda_accounts，每行一个 x-admin-token；行首加 名字和一个中文分号可自定义通知里的名字（以前 名字| 的写法也还能用）
 // 通知：固定账号名 chapanda_name(+2/+3)，不填显示 账号1/2/3
 // 状态：GET /api/auth/me/checkin?year={YYYY}&month={M}（本地日期，month 1-12）
 //   返回 {"enabled":true,"balance":7,"checkedInToday":true,"todayReward":3,"rewardMin":2,"rewardMax":5,"days":[...]}
@@ -168,6 +168,23 @@ function isAlreadySigned(body) {
 }
 
 // 收集全部账号：账号1/2/3（固定栏位）+ 多账号文本框（每行一个 x-admin-token）
+// 名字和账号之间用中文分号隔开：小号；账号；密码 / 小号；Cookie / 小号；Token
+// 账号本身也用中文分号，所以只有剩下那段像一个完整账号、且名字那段不像账号的一部分时，才把第一个中文分号当名字分隔
+// 名字里不要带 @、= 号；密码里有 = 号或中文分号的账号，还用老写法 名字|账号
+function looksLikeCred(rest, nm, allowToken) {
+  if (!nm || !rest) return false;
+  if (nm.indexOf("=") !== -1 || nm.indexOf(";") !== -1 || nm.indexOf("@") !== -1) return false;
+  if (nm.length > 20) return false;
+  var parts = rest.split("；");
+  if (parts.length >= 2) {
+    for (var i = 0; i < parts.length; i++) if (!parts[i].trim()) return false;
+    return true;
+  }
+  if (rest.indexOf("=") !== -1 && rest.length >= 10) return true; // Cookie
+  if (allowToken !== true) return false;
+  return rest.length >= 10 && rest.indexOf(" ") === -1 && rest.indexOf("　") === -1 && rest.indexOf(";") === -1; // 裸 Token
+}
+
 function collectAccounts() {
   var list = [];
   for (var n = 0; n < 3; n++) {
@@ -189,6 +206,14 @@ function collectAccounts() {
       var nm = line.slice(0, bar).trim();
       var rest = line.slice(bar + 1).trim();
       if (nm && rest) { label = nm; cred = rest; }
+    } else {
+      // 名字用中文分号隔开：小号；账号；密码 / 小号；Cookie / 小号；Token（名字里不要带 @、= 号）
+      var semi = line.indexOf("；");
+      if (semi > 0) {
+        var nm2 = line.slice(0, semi).trim();
+        var rest2 = line.slice(semi + 1).trim();
+        if (looksLikeCred(rest2, nm2, true)) { label = nm2; cred = rest2; }
+      }
     }
     if (!cred) continue;
     list.push({ label: label, token: cred });
