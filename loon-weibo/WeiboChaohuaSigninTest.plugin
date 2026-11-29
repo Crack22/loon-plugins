@@ -1,0 +1,14 @@
+#!name=微博超话签到·测试
+#!desc=测试版，只用来测手动运行：从正式版原样复制，只改手动运行相关逻辑。\n\n和正式版的区别：\n1、只有一条 cron，而且只在「手动运行一次」开关打开时跑，没有自动定时，不读 BoxJs 时间设置；\n2、开关一开就无条件跑一次，不判断今天跑没跑过，跑完不会写正式版的今日已跑标记，不影响正式版；\n3、开头先发一条「测试开始」通知，跑完再发一条汇总；失败的超话会自动重试一次。\n\n只读正式版存的凭证（weibo_chaohua_tokens / weibo_signin_tokens），不改、不覆盖、不重新抓取，不用再抓一次。\n\n用法：装好后打开下面的「手动运行一次」，等一分钟，看通知：只收到「测试开始」没收到汇总 = 中途被杀/超时；收到汇总看哪几个失败、失败原因。跑完记得关掉开关（开着每分钟跑一次）。正式版不用动、不用删，测完把测试版删掉就行。
+#!author=許諾
+#!icon=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/weibo.jpg
+#!homepage=https://github.com/Crack22/loon-plugins
+#!loon_version=3.2.1(745)
+
+[Argument]
+dailySignin = switch,true,tag=微博每日签到,desc=测试时也做微博每日签到
+chaohuaSignin = switch,true,tag=超话签到,desc=测试时也把所有已关注超话签到一遍
+manualRun = switch,false,tag=手动运行一次,desc=打开后运行一次，手动关闭
+
+[Script]
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-weibo/weibo_chaohua_signin_checkin_test.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/weibo.jpg, timeout=600, tag=微博超话签到·测试手动, argument=[{dailySignin},{chaohuaSignin},{manualRun}], enable={manualRun}
