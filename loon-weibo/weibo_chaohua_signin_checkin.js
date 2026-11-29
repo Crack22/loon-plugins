@@ -4,8 +4,12 @@
 // 2) 超话签到：重放已关注超话列表（POST flowlist，可翻页），把所有超话全部签到一遍
 const CHAOHUA_KEY = "weibo_chaohua_tokens";
 const SIGNIN_KEY = "weibo_signin_tokens";
-const INTERVAL = 3000; // 超话之间间隔 3 秒，避免请求过快
-const TIMEOUT = 15000; // 单次请求超时 15 秒
+const INTERVAL = 2000; // 超话之间间隔 2 秒，避免请求过快（2026-11-29 测试版验证：原来 3 秒 + 15 秒超时，网络差时 41 个超话跑满 600 秒被 Loon 杀掉，全程无通知）
+const TIMEOUT = 8000; // 单次请求超时 8 秒（原来 15 秒）
+const RETRY_DELAY = 2000; // 失败重试前等 2 秒
+const DEADLINE_MS = 480000; // 总时长护栏 480 秒：快到 Loon 的 600 秒上限前主动收尾发通知，不等被杀
+const STARTED_AT = Date.now();
+function elapsedMs() { return Date.now() - STARTED_AT; }
 const MANUAL_DONE_KEY = "manualRun_done";
 
 function read(key) {
@@ -234,11 +238,17 @@ if (u.name) username = u.name;
 } catch (e) {}
 }
 const token = "from=" + params.from + "&uid=" + params.uid + "&s=" + params.s + "&gsid=" + params.gsid;
-const resp = await httpPost("https://api.weibo.cn/2/checkin/add?c=iphone&" + token, {
+let resp = await httpPost("https://api.weibo.cn/2/checkin/add?c=iphone&" + token, {
 "User-Agent": "Weibo/52588 (iPhone; iOS 14.5; Scale/3.00)"
 }, "");
+if (resp.error || !resp.body) {
+  await sleep(RETRY_DELAY);
+  resp = await httpPost("https://api.weibo.cn/2/checkin/add?c=iphone&" + token, {
+  "User-Agent": "Weibo/52588 (iPhone; iOS 14.5; Scale/3.00)"
+  }, "");
+}
 if (resp.error ||!resp.body) {
-lines.push("微博签到[" + username + "]：失败 " + (resp.error || "无返回"));
+lines.push("微博签到[" + username + "]：失败 " + (resp.error || "无返回") + "（已重试 1 次）");
 continue;
 }
 let o;
@@ -407,13 +417,28 @@ continue;
 }
 let success = 0, fail = 0;
 const details = [];
+const failedIdx = [];
 for (let j = 0; j < topics.nameList.length; j++) {
+if (elapsedMs() > DEADLINE_MS) {
+  lines.push("超话签到[" + userId + "]：到 480 秒护栏主动收尾，剩下 " + (topics.nameList.length - j) + " 个没跑（不是凭证问题，是网络太慢跑不完）");
+  break;
+}
 const r = await checkinOne(token, topics.idList[j], topics.nameList[j]);
-if (r.ok) success++; else fail++;
+if (r.ok) success++; else { fail++; failedIdx.push(j); }
 details.push(r.text);
 await sleep(INTERVAL);
 }
-lines.push("超话签到[" + userId + "]：成功" + success + "个，失败" + fail + "个");
+// 第一轮失败的统一重试一次：网络抖动丢的几个，靠这一轮补回来
+let recovered = 0;
+for (const j of failedIdx) {
+  if (elapsedMs() > DEADLINE_MS) { lines.push("重试到 480 秒护栏停止，还有 " + (failedIdx.length - failedIdx.indexOf(j)) + " 个失败的没重试"); break; }
+  await sleep(RETRY_DELAY);
+  const r = await checkinOne(token, topics.idList[j], topics.nameList[j]);
+  if (r.ok) { success++; fail--; recovered++; details[j] = r.text + "（重试补上）"; }
+  else { details[j] = r.text + "（重试仍失败）"; }
+  await sleep(INTERVAL);
+}
+lines.push("超话签到[" + userId + "]：成功" + success + "个，失败" + fail + "个" + (recovered > 0 ? "，重试补上" + recovered + "个" : "") + "，共" + topics.nameList.length + "个");
 lines.push(details.join("\n"));
 } catch (e) {
 lines.push("超话签到[" + userId + "]：执行异常 " + (e.message || e));
@@ -427,6 +452,11 @@ const lines = [];
 const manual = manualOn();
 if (manual) {
   // 手动运行不拦截：手动权限大于自动，只要开了手动开关就跑（跑完需手动关开关）
+  // 先发一条开始通知：以前手动跑被 Loon 杀掉时全程没有任何通知，就是从这里修的
+  const _now = new Date();
+  const _startText = String(_now.getHours()).padStart(2, "0") + ":" + String(_now.getMinutes()).padStart(2, "0");
+  try { $notification.post("微博超话签到", "手动开始 " + _startText, "手动触发已收到，正在跑签到…跑完会再发一条汇总"); } catch (e) {}
+  lines.push("手动开始 " + _startText);
   await dailySignin(lines);
   await chaohuaSignin(lines);
   write(MANUAL_DONE_KEY, todayStr());
@@ -441,6 +471,7 @@ if (manual) {
   if (argOn("chaohuaSignin")) await chaohuaSignin(lines); else lines.push("超话签到：已在设置里关闭");
   write(TIME_DONE_KEY, todayStr());
 }
+lines.push("用时约 " + Math.round(elapsedMs() / 1000) + " 秒");
 $notification.post("微博超话签到", lines[0] || "完成", lines.join("\n"));
 $done({});
 })().catch(function (e) {
