@@ -3145,6 +3145,173 @@
    ]
   },
   {
+   "id": "guangya_checkin",
+   "name": "光鸭·臻影社每日签到",
+   "keys": [
+    "guangya_cookie",
+    "guangya_nonce",
+    "guangya_checkin_nonce",
+    "guangya_name",
+    "guangya_cookie2",
+    "guangya_nonce2",
+    "guangya_checkin_nonce2",
+    "guangya_name2",
+    "guangya_cookie3",
+    "guangya_nonce3",
+    "guangya_checkin_nonce3",
+    "guangya_name3",
+    "guangya_accounts",
+    "guangya_time_enabled",
+    "guangya_time_mode",
+    "guangya_time",
+    "guangya_time_range"
+   ],
+   "author": "許諾",
+   "repo": "https://github.com/Crack22/loon-plugins",
+   "settings": [
+    {
+     "id": "guangya_cookie",
+     "name": "账号1 Cookie",
+     "val": "",
+     "type": "textarea",
+     "desc": "账号1 的 Cookie：打开 https://www.guangya.net/user/ 自动抓取，或手动粘贴完整 Cookie"
+    },
+    {
+     "id": "guangya_nonce",
+     "name": "账号1 nonce",
+     "val": "",
+     "type": "text",
+     "desc": "账号1 的签到 nonce：打开用户中心自动抓取，或手动粘贴（抓包里 action=user_checkin 的 nonce 值）"
+    },
+    {
+     "id": "guangya_checkin_nonce",
+     "name": "账号1 _wpnonce",
+     "val": "",
+     "type": "text",
+     "desc": "账号1 的签到 _wpnonce：打开用户中心自动抓取，或手动粘贴（抓包里 action=user_checkin 的 _wpnonce 值）"
+    },
+    {
+     "id": "guangya_name",
+     "name": "账号1 名称",
+     "val": "",
+     "type": "text",
+     "desc": "通知里显示的名字，不填显示“账号1”"
+    },
+    {
+     "id": "guangya_cookie2",
+     "name": "账号2 Cookie",
+     "val": "",
+     "type": "textarea",
+     "desc": "第 2 个光鸭账号的 Cookie"
+    },
+    {
+     "id": "guangya_nonce2",
+     "name": "账号2 nonce",
+     "val": "",
+     "type": "text",
+     "desc": "第 2 个账号的签到 nonce"
+    },
+    {
+     "id": "guangya_checkin_nonce2",
+     "name": "账号2 _wpnonce",
+     "val": "",
+     "type": "text",
+     "desc": "第 2 个账号的签到 _wpnonce"
+    },
+    {
+     "id": "guangya_name2",
+     "name": "账号2 名称",
+     "val": "",
+     "type": "text",
+     "desc": "通知里显示的名字，不填显示“账号2”"
+    },
+    {
+     "id": "guangya_cookie3",
+     "name": "账号3 Cookie",
+     "val": "",
+     "type": "textarea",
+     "desc": "第 3 个光鸭账号的 Cookie"
+    },
+    {
+     "id": "guangya_nonce3",
+     "name": "账号3 nonce",
+     "val": "",
+     "type": "text",
+     "desc": "第 3 个账号的签到 nonce"
+    },
+    {
+     "id": "guangya_checkin_nonce3",
+     "name": "账号3 _wpnonce",
+     "val": "",
+     "type": "text",
+     "desc": "第 3 个账号的签到 _wpnonce"
+    },
+    {
+     "id": "guangya_name3",
+     "name": "账号3 名称",
+     "val": "",
+     "type": "text",
+     "desc": "通知里显示的名字，不填显示“账号3”"
+    },
+    {
+     "id": "guangya_accounts",
+     "name": "多账号",
+     "val": "",
+     "type": "textarea",
+     "desc": "多账号：每行一个完整 Cookie，不限个数；后面可加中文分号再写 nonce 和 _wpnonce，如 Cookie；nonce；_wpnonce；想改通知里的名字就在行首加 名字和一个中文分号，如 小号；Cookie（以前 名字| 的写法也还能用）"
+    },
+    {
+     "id": "guangya_time_enabled",
+     "name": "启用自定义签到时间",
+     "val": "",
+     "type": "boolean",
+     "desc": "默认关闭（每天 09:00 签到）。打开后按下面选的时间签到；关闭则恢复 09:00"
+    },
+    {
+     "id": "guangya_time_mode",
+     "name": "签到时间模式",
+     "type": "selects",
+     "items": [
+      {
+       "key": "fixed",
+       "label": "指定时间"
+      },
+      {
+       "key": "random",
+       "label": "时间区间随机"
+      }
+     ],
+     "val": "",
+     "desc": "指定时间：每天在固定时间签到；时间区间随机：每天在区间内随机一个时间签到"
+    },
+    {
+     "id": "guangya_time",
+     "name": "指定签到时间",
+     "val": "",
+     "type": "text",
+     "desc": "指定时间模式用，格式 HH:MM，如 09:30；不填或格式不对按 09:00"
+    },
+    {
+     "id": "guangya_time_range",
+     "name": "签到时间区间",
+     "val": "",
+     "type": "text",
+     "desc": "时间区间随机模式用，格式 HH:MM-HH:MM，如 08:00-10:00；不填或格式不对按 09:00"
+    }
+   ],
+   "icons": [
+    "https://www.guangya.net/favicon.ico"
+   ],
+   "descs_html": [
+    "光鸭·臻影社每日签到，每天自动签到领积分：先查签到状态，没签就自动签到。奖励按连签天数给：第 1 天 +1 积分、第 3 天 +3 积分，经验值同分。",
+    "签到时间：默认每天 09:00；打开下面的「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
+    "Cookie 抓取：打开用户中心 https://www.guangya.net/user/ 一次自动抓取 Cookie 和签到 nonce（只存账号1）。登录有拼图滑块验证，脚本不做账号密码登录；nonce 约 12 小时一换，签到时会用日历接口刷新，过期了打开一次用户中心重新抓取。",
+    "通知里的账号名字可以在下面「账号1 名称」等栏位自定义，不填显示 账号1/2/3；通知里会显示领到的积分、经验值和连签天数。",
+    "手动签到去 Loon「脚本」里点「手动运行一次」，或打开插件的「手动运行一次」开关（跑完记得关）。",
+    "Loon 插件：<a href=\"loon://import?plugin=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-guangya/GuangyaCheckin.plugin\">点击安装 Loon 插件</a>"
+   ]
+  },
+  {
    "id": "xream-gist",
    "name": "Gist 备份",
    "keys": [

@@ -1,0 +1,18 @@
+#!name=光鸭·臻影社每日签到
+#!desc=光鸭·臻影社每日签到领积分：每天先查签到状态，没签就自动签到，签到结果会通知你（签到时间在 BoxJs 里设置，默认 09:00，也可以指定时间或在时间区间内随机）。奖励按连签天数给：第 1 天 +1 积分、第 3 天 +3 积分，经验值同分。\nCookie 抓取：打开用户中心 https://www.guangya.net/user/ 一次自动抓取 Cookie 和签到 nonce（只存账号1），或在 BoxJs 里粘贴完整 Cookie。登录有拼图滑块验证，脚本不做账号密码登录。\n多账号：在 BoxJs「多账号」里每行一个完整 Cookie，后面可加中文分号再写 nonce 和 _wpnonce。\nCookie 和 nonce 只保存在你手机本地，不会上传。
+#!author=許諾
+#!icon=https://www.guangya.net/favicon.ico
+#!homepage=https://github.com/Crack22/loon-plugins
+
+[Argument]
+capture = switch,true,tag=Cookie抓取,desc=打开后，打开用户中心会自动抓取 Cookie 和 nonce；抓完可以关掉
+manualRun = switch,false,tag=手动运行一次,desc=打开后运行一次，手动关闭
+
+[Script]
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-guangya/guangya_checkin.js, img-url=https://www.guangya.net/favicon.ico, tag=光鸭签到, enable=true
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-guangya/guangya_checkin.js, img-url=https://www.guangya.net/favicon.ico, tag=手动运行一次, argument=[{manualRun}], enable={manualRun}
+http-request ^https?://www\.guangya\.net/wp-admin/admin-ajax\.php script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-guangya/guangya_cookie.js, img-url=https://www.guangya.net/favicon.ico, requires-body=true, tag=光鸭 Cookie抓取, enable={capture}
+http-request ^https?://www\.guangya\.net/user/ script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-guangya/guangya_cookie.js, img-url=https://www.guangya.net/favicon.ico, requires-body=false, tag=光鸭 Cookie抓取, enable={capture}
+
+[MITM]
+hostname = www.guangya.net
