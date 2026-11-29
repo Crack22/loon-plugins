@@ -1,6 +1,6 @@
 // 法拉利每日签到：账号密码登录 或 Token 两种方式
 // 账号1/2/3：falali_token(+2/+3) 或 falali_username(+2/+3) + falali_password(+2/+3)，二选一，都填优先账号密码登录
-// 多账号：falali_accounts，每行一个 Token，或 邮箱；密码（中文分号隔开）；行首加 名字| 可自定义通知里的名字
+// 多账号：falali_accounts，每行一个 Token，或 邮箱；密码（中文分号隔开）；行首加 名字和一个空格可自定义通知里的名字，如 小号 Token（名字里不要带空格；以前 名字| 的写法也还能用）
 // 通知：固定账号名 falali_name(+2/+3)，不填显示 账号1/2/3；通知末尾汇总今天共领流量
 // 登录：POST /api/v1/passport/auth/login {email,password}，取 data.auth_data 作 Token，登录成功后存回对应 Token 栏位
 // 状态：GET /api/v1/user/falali-checkin，data = {eligible, checked_today, today_mb}
@@ -145,6 +145,17 @@ function shortErr(e) {
   return s.length > 30 ? s.slice(0, 30) + "…" : s;
 }
 
+// 剩下的那段像不像一个账号：邮箱；密码，或一个不带空格的长 Token
+// 密码里可能有空格，所以只有剩下那段像账号时，才把第一个空格当名字分隔
+function looksLikeCred(s) {
+  var p = s.indexOf("；");
+  if (p === -1) p = s.indexOf(";");
+  if (p !== -1) {
+    return s.slice(0, p).trim() !== "" && s.slice(p + 1).trim() !== "";
+  }
+  return s.length >= 10 && s.indexOf(" ") === -1 && s.indexOf("　") === -1;
+}
+
 // 收集全部账号：账号1/2/3（固定栏位，账号密码和 Token 二选一）+ 多账号文本框（每行一个 Token，或 邮箱；密码）
 function collectAccounts() {
   var list = [];
@@ -172,6 +183,14 @@ function collectAccounts() {
       var nm = line.slice(0, bar).trim();
       var rest = line.slice(bar + 1).trim();
       if (nm && rest) { label = nm; cred = rest; }
+    } else {
+      // 名字用空格隔开：小号 邮箱；密码 / 小号 Token（名字里不要带空格）
+      var sp = line.search(/[\s\u3000]/);
+      if (sp > 0) {
+        var nm2 = line.slice(0, sp).trim();
+        var rest2 = line.slice(sp + 1).trim();
+        if (nm2 && rest2 && looksLikeCred(rest2)) { label = nm2; cred = rest2; }
+      }
     }
     var p = cred.indexOf("；");
     if (p === -1) p = cred.indexOf(";");
