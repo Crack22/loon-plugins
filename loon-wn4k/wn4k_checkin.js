@@ -10,10 +10,10 @@
 // 登录：POST /api/requests/auth，JSON 体 {"username":"...","password":"..."}，成功 {"status":"success"}，Set-Cookie 里取 session_id
 // 奖励每天 30~50 积分浮动；连签 7 天 +100，30 天 +500
 // 续期提醒（余额触发，当天 12:00 单独发，无 5 天定时）：
-//   签到查到 balance >= 150 时记一个待发标记（按日期存，带余额）；之后每分钟的 cron 里，当前时间 >= 12:00 且当天还没发过，
-//   就单独发一条“积分已满150分，可以去续期30天了”，发完记下当天已发，同一天不再重复发。
-//   12:00 之前签到满 150，当天 12:00 发；签到本身在 12:00 之后（比如手动运行），签到当时直接发，不用等第二天。
-//   余额 < 150 不发；开关 wn4k_renew_notify 关掉时不发；只通知，绝不自动续期
+//   签到查到 balance >= 300 时记一个待发标记（按日期存，带余额）；之后每分钟的 cron 里，当前时间 >= 12:00 且当天还没发过，
+//   就单独发一条“积分已满300分，可以去续期一个月了”，发完记下当天已发，同一天不再重复发。
+//   12:00 之前签到满 300，当天 12:00 发；签到本身在 12:00 之后（比如手动运行），签到当时直接发，不用等第二天。
+//   余额 < 300 不发；开关 wn4k_renew_notify 关掉时不发；只通知，绝不自动续期
 // 网络异常自动重试 2 次（间隔 3 秒，单次超时 60 秒），通知里只显示简短原因，不写 Cookie 值
 const HOST = "https://wn4k.ykvip.net";
 const PROFILE = HOST + "/request?tab=profile";
@@ -28,7 +28,7 @@ const NAME_KEY = "wn4k_name";
 const RENEW_NOTIFY_KEY = "wn4k_renew_notify"; // 续期提醒开关，默认开
 const RENEW_PENDING_KEY = "wn4k_renew_pending"; // 待发续期提醒，格式 "YYYY-MM-DD|余额"
 const RENEW_SENT_KEY = "wn4k_renew_sent"; // 当天已发过续期提醒的日期 "YYYY-MM-DD"
-const RENEW_THRESHOLD = 150; // 续期 30 天要 150 积分
+const RENEW_THRESHOLD = 300; // 续期一个月要 300 积分
 const RENEW_HOUR_MIN = 12 * 60; // 续期提醒 12:00 发
 const NAME = "蜗牛emby";
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1";
@@ -154,12 +154,12 @@ function shouldSendRenewal() {
 // 单独发一条续期提醒，发完记下当天已发
 function sendRenewal() {
   var b = pendingRenewBalance();
-  var body = "积分已满150分，可以去续期30天了";
+  var body = "积分已满300分，可以去续期一个月了";
   if (b !== null) body += "（当前余额 " + b + " Pts）";
-  $notification.post(NAME + "续期提醒", "积分已满150分", body);
+  $notification.post(NAME + "续期提醒", "积分已满300分", body);
   $persistentStore.write(todayStr(), RENEW_SENT_KEY);
 }
-// 签到查到余额后记待发标记：满 150 就记下今天待发；不够 150 就清掉今天的待发标记（余额不够不发）
+// 签到查到余额后记待发标记：满 300 就记下今天待发；不够 300 就清掉今天的待发标记（余额不够不发）
 function noteBalance(acct, balance) {
   if (typeof balance !== "number") return;
   if (balance >= RENEW_THRESHOLD) {
@@ -453,7 +453,7 @@ function finish() {
   } else {
     $notification.post(NAME + "签到", "共 " + results.length + " 个账号", results.join("\n"));
   }
-  // 签到本身在 12:00 之后：余额满 150 的续期提醒签到当时直接发，不用等第二天
+  // 签到本身在 12:00 之后：余额满 300 的续期提醒签到当时直接发，不用等第二天
   if (results.length > 0 && shouldSendRenewal()) sendRenewal();
   if (manualOn()) $persistentStore.write(todayStr(), MANUAL_DONE_KEY);
   $done({});
