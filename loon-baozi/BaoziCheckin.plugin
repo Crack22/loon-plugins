@@ -1,0 +1,17 @@
+#!name=包子PT每日签到
+#!desc=包子PT每日签到领魔力值：打开签到页本身就是签到，每天打开签到页一次，没签就自动签到，签到结果会通知你（签到时间在 BoxJs 里设置，默认 09:00，也可以指定时间或在时间区间内随机）。首次签到得 100 魔力，每多连签一天加 100，封顶 3000。\nCookie 抓取：打开签到页 https://p.t-baozi.cc/attendance.php 一次自动抓取 Cookie（只存账号1），或在 BoxJs 里粘贴完整 Cookie（须含 c_secure_pass）。登录有图片验证码和人机验证，脚本不做账号密码登录。\n多账号：在 BoxJs「多账号」里每行一个完整 Cookie。\nCookie 只保存在你手机本地，不会上传。
+#!author=許諾
+#!icon=https://p.t-baozi.cc/favicon.ico
+#!homepage=https://github.com/Crack22/loon-plugins
+
+[Argument]
+capture = switch,true,tag=Cookie抓取,desc=打开后，打开签到页会自动抓取 Cookie；抓完可以关掉
+manualRun = switch,false,tag=手动运行一次,desc=打开后运行一次，手动关闭
+
+[Script]
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-baozi/baozi_checkin.js, img-url=https://p.t-baozi.cc/favicon.ico, tag=包子签到, enable=true
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-baozi/baozi_checkin.js, img-url=https://p.t-baozi.cc/favicon.ico, tag=手动运行一次, argument=[{manualRun}], enable={manualRun}
+http-request ^https?://p\.t-baozi\.cc/(attendance\.php|messages\.php) script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-baozi/baozi_cookie.js, img-url=https://p.t-baozi.cc/favicon.ico, requires-body=false, tag=包子 Cookie抓取, enable={capture}
+
+[MITM]
+hostname = p.t-baozi.cc
