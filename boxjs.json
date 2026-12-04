@@ -3550,6 +3550,317 @@
       ]
     },
     {
+      "author": "許諾",
+      "descs_html": [
+        "中转站签到合集，每天自动签到：萌马签到领 10~15 余额，签完自动抽盲盒；Yeelo 运气签到领 draw_credits（3 天有效）；皮皮签到随机领 100~200 积分；雪花签到领额度。四站一次跑完，每站单独报结果。",
+        "签到时间：默认每天 09:00；打开下面的「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
+        "Token 抓取：每个站单独开关，打开对应开关后打开该站页面一次自动抓取（只存该站账号1）。萌马 https://mengmaai.pro/checkin ；Yeelo https://demo.yeelo.fun/admin/user-info ；皮皮 https://img.pipiwangcom.com/ （同时抓 Authorization 和 Cookie）；雪花 https://api.209422.xyz/profile 。登录是 LinuxDO / Google / 邮箱+密码，脚本不做账号密码登录。",
+        "手动签到：Loon 插件里每个站单独开关，如「手动运行一次-萌马」只跑萌马，跑完记得关。雪花若提示需要人机验证，则该站自动签到做不了。",
+        "通知里的账号名字可以在下面各站「账号1 名称」等栏位自定义，不填显示 账号1/2/3。",
+        "Loon 插件：<a href=\"loon://import?plugin=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/RelayCheckin.plugin\">点击安装 Loon 插件</a>"
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg"
+      ],
+      "id": "relay_checkin",
+      "keys": [
+        "mengma_token",
+        "mengma_name",
+        "mengma_token2",
+        "mengma_name2",
+        "mengma_token3",
+        "mengma_name3",
+        "mengma_accounts",
+        "yeelo_token",
+        "yeelo_name",
+        "yeelo_token2",
+        "yeelo_name2",
+        "yeelo_token3",
+        "yeelo_name3",
+        "yeelo_accounts",
+        "pipi_token",
+        "pipi_name",
+        "pipi_token2",
+        "pipi_name2",
+        "pipi_token3",
+        "pipi_name3",
+        "pipi_accounts",
+        "pipi_cookie",
+        "pipi_cookie2",
+        "pipi_cookie3",
+        "xuehua_token",
+        "xuehua_name",
+        "xuehua_token2",
+        "xuehua_name2",
+        "xuehua_token3",
+        "xuehua_name3",
+        "xuehua_accounts",
+        "relay_time_enabled",
+        "relay_time_mode",
+        "relay_time",
+        "relay_time_range"
+      ],
+      "name": "中转站签到合集",
+      "repo": "https://github.com/Crack22/loon-plugins",
+      "settings": [
+        {
+          "desc": "账号1 的 Authorization 请求头：打开签到页 https://mengmaai.pro/checkin 自动抓取，或手动粘贴完整的 Authorization 请求头值",
+          "id": "mengma_token",
+          "name": "萌马 账号1 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号1”",
+          "id": "mengma_name",
+          "name": "萌马 账号1 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "第 2 个萌马账号的 Authorization 请求头",
+          "id": "mengma_token2",
+          "name": "萌马 账号2 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号2”",
+          "id": "mengma_name2",
+          "name": "萌马 账号2 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "第 3 个萌马账号的 Authorization 请求头",
+          "id": "mengma_token3",
+          "name": "萌马 账号3 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号3”",
+          "id": "mengma_name3",
+          "name": "萌马 账号3 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "多账号：每行一个 Authorization 请求头，不限个数；想改通知里的名字就在行首加 名字和一个中文分号，如 小号；token（以前 名字| 的写法也还能用）；皮皮多账号还可以在后面再加一个中文分号接 Cookie",
+          "id": "mengma_accounts",
+          "name": "萌马 多账号",
+          "type": "textarea",
+          "val": ""
+        },
+        {
+          "desc": "账号1 的 Authorization 请求头：打开用户中心 https://demo.yeelo.fun/admin/user-info 自动抓取，或手动粘贴 Authorization 请求头",
+          "id": "yeelo_token",
+          "name": "Yeelo 账号1 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号1”",
+          "id": "yeelo_name",
+          "name": "Yeelo 账号1 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "第 2 个Yeelo账号的 Authorization 请求头",
+          "id": "yeelo_token2",
+          "name": "Yeelo 账号2 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号2”",
+          "id": "yeelo_name2",
+          "name": "Yeelo 账号2 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "第 3 个Yeelo账号的 Authorization 请求头",
+          "id": "yeelo_token3",
+          "name": "Yeelo 账号3 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号3”",
+          "id": "yeelo_name3",
+          "name": "Yeelo 账号3 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "多账号：每行一个 Authorization 请求头，不限个数；想改通知里的名字就在行首加 名字和一个中文分号，如 小号；token（以前 名字| 的写法也还能用）；皮皮多账号还可以在后面再加一个中文分号接 Cookie",
+          "id": "yeelo_accounts",
+          "name": "Yeelo 多账号",
+          "type": "textarea",
+          "val": ""
+        },
+        {
+          "desc": "账号1 的 Authorization 请求头：打开网站 https://img.pipiwangcom.com/ 自动抓取 Authorization 和 Cookie，或手动粘贴",
+          "id": "pipi_token",
+          "name": "皮皮 账号1 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号1”",
+          "id": "pipi_name",
+          "name": "皮皮 账号1 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "第 2 个皮皮账号的 Authorization 请求头",
+          "id": "pipi_token2",
+          "name": "皮皮 账号2 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号2”",
+          "id": "pipi_name2",
+          "name": "皮皮 账号2 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "第 3 个皮皮账号的 Authorization 请求头",
+          "id": "pipi_token3",
+          "name": "皮皮 账号3 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号3”",
+          "id": "pipi_name3",
+          "name": "皮皮 账号3 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "多账号：每行一个 Authorization 请求头，不限个数；想改通知里的名字就在行首加 名字和一个中文分号，如 小号；token（以前 名字| 的写法也还能用）；皮皮多账号还可以在后面再加一个中文分号接 Cookie",
+          "id": "pipi_accounts",
+          "name": "皮皮 多账号",
+          "type": "textarea",
+          "val": ""
+        },
+        {
+          "desc": "账号1 的 Cookie：打开皮皮网站自动抓取，或手动粘贴",
+          "id": "pipi_cookie",
+          "name": "皮皮 账号1 Cookie",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "账号2 的 Cookie：打开皮皮网站自动抓取，或手动粘贴",
+          "id": "pipi_cookie2",
+          "name": "皮皮 账号2 Cookie",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "账号3 的 Cookie：打开皮皮网站自动抓取，或手动粘贴",
+          "id": "pipi_cookie3",
+          "name": "皮皮 账号3 Cookie",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "账号1 的 Authorization 请求头：打开个人资料页 https://api.209422.xyz/profile 自动抓取，或手动粘贴 Authorization 请求头",
+          "id": "xuehua_token",
+          "name": "雪花 账号1 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号1”",
+          "id": "xuehua_name",
+          "name": "雪花 账号1 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "第 2 个雪花账号的 Authorization 请求头",
+          "id": "xuehua_token2",
+          "name": "雪花 账号2 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号2”",
+          "id": "xuehua_name2",
+          "name": "雪花 账号2 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "第 3 个雪花账号的 Authorization 请求头",
+          "id": "xuehua_token3",
+          "name": "雪花 账号3 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号3”",
+          "id": "xuehua_name3",
+          "name": "雪花 账号3 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "多账号：每行一个 Authorization 请求头，不限个数；想改通知里的名字就在行首加 名字和一个中文分号，如 小号；token（以前 名字| 的写法也还能用）；皮皮多账号还可以在后面再加一个中文分号接 Cookie",
+          "id": "xuehua_accounts",
+          "name": "雪花 多账号",
+          "type": "textarea",
+          "val": ""
+        },
+        {
+          "desc": "默认关闭（每天 09:00 签到）。打开后按下面选的时间签到；关闭则恢复 09:00",
+          "id": "relay_time_enabled",
+          "name": "启用自定义签到时间",
+          "type": "boolean",
+          "val": ""
+        },
+        {
+          "desc": "指定时间：每天在固定时间签到；时间区间随机：每天在区间内随机一个时间签到",
+          "id": "relay_time_mode",
+          "items": [
+            {
+              "key": "fixed",
+              "label": "指定时间"
+            },
+            {
+              "key": "random",
+              "label": "时间区间随机"
+            }
+          ],
+          "name": "签到时间模式",
+          "type": "selects",
+          "val": ""
+        },
+        {
+          "desc": "指定时间模式用，格式 HH:MM，如 09:30；不填或格式不对按 09:00",
+          "id": "relay_time",
+          "name": "指定签到时间",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "时间区间随机模式用，格式 HH:MM-HH:MM，如 08:00-10:00；不填或格式不对按 09:00",
+          "id": "relay_time_range",
+          "name": "签到时间区间",
+          "type": "text",
+          "val": ""
+        }
+      ]
+    },
+    {
       "id": "xream-gist",
       "name": "Gist 备份",
       "keys": [

@@ -1,0 +1,33 @@
+#!name=中转站签到合集
+#!desc=中转站签到合集：萌马 + Yeelo + 皮皮 + 雪花，四站一次跑完，每站单独报结果。萌马签到领 10~15 余额，签完自动抽盲盒；Yeelo 运气签到领 draw_credits；皮皮签到随机领 100~200 积分；雪花签到领额度（若提示需要人机验证，则该站自动签到做不了）。签到时间在 BoxJs 里设置，默认 09:00，也可以指定时间或在时间区间内随机。\nToken 抓取：每个站单独开关，打开对应开关后打开该站页面一次自动抓取（只存该站账号1），或在 BoxJs 里粘贴完整的 Authorization 请求头值。登录是 LinuxDO / Google / 邮箱+密码，脚本不做账号密码登录。\n手动签到：每个站单独开关，如“手动运行一次-萌马”只跑萌马，跑完记得关掉。\n多账号：在 BoxJs 里每站的「多账号」栏每行一个 Authorization 请求头值。\nToken 只保存在你手机本地，不会上传。
+#!author=許諾
+#!icon=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg
+#!homepage=https://github.com/Crack22/loon-plugins
+
+[Argument]
+capture_mengma = switch,true,tag=抓取开关-萌马,desc=打开后，打开萌马签到页会自动抓取 Authorization；抓完可以关掉
+enable_mengma = switch,true,tag=萌马每日签到,desc=每天自动做萌马签到+抽盲盒
+manual_mengma = switch,false,tag=手动运行一次-萌马,desc=打开后只跑萌马一次，手动关闭
+capture_yeelo = switch,true,tag=抓取开关-Yeelo,desc=打开后，打开 Yeelo 用户中心会自动抓取 Authorization；抓完可以关掉
+enable_yeelo = switch,true,tag=Yeelo每日签到,desc=每天自动做 Yeelo 运气签到
+manual_yeelo = switch,false,tag=手动运行一次-Yeelo,desc=打开后只跑 Yeelo 一次，手动关闭
+capture_pipi = switch,true,tag=抓取开关-皮皮,desc=打开后，打开皮皮网站会自动抓取 Authorization 和 Cookie；抓完可以关掉
+enable_pipi = switch,true,tag=皮皮每日签到,desc=每天自动做皮皮签到
+manual_pipi = switch,false,tag=手动运行一次-皮皮,desc=打开后只跑皮皮一次，手动关闭
+capture_xuehua = switch,true,tag=抓取开关-雪花,desc=打开后，打开雪花个人资料页会自动抓取 Authorization；抓完可以关掉
+enable_xuehua = switch,true,tag=雪花每日签到,desc=每天自动做雪花签到
+manual_xuehua = switch,false,tag=手动运行一次-雪花,desc=打开后只跑雪花一次，手动关闭
+
+[Script]
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/relay_checkin.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg, tag=中转站签到, enable=true, argument=[{enable_mengma},{enable_yeelo},{enable_pipi},{enable_xuehua}]
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/relay_checkin.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg, tag=手动运行一次-萌马, argument=[{manual_mengma}], enable={manual_mengma}
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/relay_checkin.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg, tag=手动运行一次-Yeelo, argument=[{manual_yeelo}], enable={manual_yeelo}
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/relay_checkin.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg, tag=手动运行一次-皮皮, argument=[{manual_pipi}], enable={manual_pipi}
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/relay_checkin.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg, tag=手动运行一次-雪花, argument=[{manual_xuehua}], enable={manual_xuehua}
+http-request ^https?://mengmaai\.pro/api/v1/checkin/ script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/relay_cookie.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg, requires-body=false, tag=抓取开关-萌马, enable={capture_mengma}
+http-request ^https?://demo\.yeelo\.fun/api/(daily-checkin|user/me) script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/relay_cookie.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg, requires-body=false, tag=抓取开关-Yeelo, enable={capture_yeelo}
+http-request ^https?://img\.pipiwangcom\.com/api/v1/pc/ script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/relay_cookie.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg, requires-body=false, tag=抓取开关-皮皮, enable={capture_pipi}
+http-request ^https?://api\.209422\.xyz/api/user/ script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/relay_cookie.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/relay.svg, requires-body=false, tag=抓取开关-雪花, enable={capture_xuehua}
+
+[MITM]
+hostname = mengmaai.pro, demo.yeelo.fun, img.pipiwangcom.com, api.209422.xyz
