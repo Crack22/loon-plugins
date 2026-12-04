@@ -1,0 +1,17 @@
+#!name=MengMa每日签到
+#!desc=MengMa每日签到+盲盒抽奖：每天先查签到状态，没签就签到领 10~15 余额，连签每 7 天多 +5 余额和 1 次抽奖机会，签完自动抽盲盒（奖品 1/2/5/10/20/50 余额或谢谢参与），结果会通知你（签到时间在 BoxJs 里设置，默认 09:00，也可以指定时间或在时间区间内随机）。\nToken 抓取：打开签到页 https://mengmaai.pro/checkin 一次自动抓取（只存账号1），或在 BoxJs 里粘贴完整的 Authorization 请求头值。登录是 LinuxDO OAuth / 邮箱+密码，脚本不做账号密码登录。\n多账号：在 BoxJs「多账号」里每行一个完整的 Authorization 请求头值。\nToken 只保存在你手机本地，不会上传。
+#!author=許諾
+#!icon=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/mengma.png
+#!homepage=https://github.com/Crack22/loon-plugins
+
+[Argument]
+capture = switch,true,tag=Token抓取,desc=打开后，打开签到页会自动抓取 Authorization；抓完可以关掉
+manualRun = switch,false,tag=手动运行一次,desc=打开后运行一次，手动关闭
+
+[Script]
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-mengma/mengma_checkin.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/mengma.png, tag=MengMa签到, enable=true
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-mengma/mengma_checkin.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/mengma.png, tag=手动运行一次, argument=[{manualRun}], enable={manualRun}
+http-request ^https?://mengmaai\.pro/api/v1/checkin/ script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-mengma/mengma_cookie.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/mengma.png, requires-body=false, tag=MengMa Token抓取, enable={capture}
+
+[MITM]
+hostname = mengmaai.pro
