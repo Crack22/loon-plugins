@@ -1,0 +1,17 @@
+#!name=Yeelo每日签到
+#!desc=Yeelo（YeeImagine）每日签到领 Credit：每天先查签到状态，没签就用运气签到（随机模式）签到，奖励是 draw_credits（3 天有效），签到结果会通知你（签到时间在 BoxJs 里设置，默认 09:00，也可以指定时间或在时间区间内随机）。\nToken 抓取：打开用户中心 https://demo.yeelo.fun/admin/user-info 一次自动抓取（只存账号1），或在 BoxJs 里粘贴 Authorization 请求头。登录是 LinuxDO，脚本不做账号密码登录。\n多账号：在 BoxJs「多账号」里每行一个 Authorization 请求头。\nToken 只保存在你手机本地，不会上传。
+#!author=許諾
+#!icon=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/yeelo.png
+#!homepage=https://github.com/Crack22/loon-plugins
+
+[Argument]
+capture = switch,true,tag=Token抓取,desc=打开后，打开用户中心会自动抓取 Authorization；抓完可以关掉
+manualRun = switch,false,tag=手动运行一次,desc=打开后运行一次，手动关闭
+
+[Script]
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-yeelo/yeelo_checkin.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/yeelo.png, tag=Yeelo签到, enable=true
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-yeelo/yeelo_checkin.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/yeelo.png, tag=手动运行一次, argument=[{manualRun}], enable={manualRun}
+http-request ^https?://demo\.yeelo\.fun/api/(daily-checkin|user/me) script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-yeelo/yeelo_cookie.js, img-url=https://raw.githubusercontent.com/Crack22/loon-plugins/main/icons/yeelo.png, requires-body=false, tag=Yeelo Token抓取, enable={capture}
+
+[MITM]
+hostname = demo.yeelo.fun
