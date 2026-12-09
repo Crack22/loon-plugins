@@ -2859,10 +2859,16 @@
       "keys": [
         "chapanda_token",
         "chapanda_name",
+        "chapanda_user",
+        "chapanda_pass",
         "chapanda_token2",
         "chapanda_name2",
+        "chapanda_user2",
+        "chapanda_pass2",
         "chapanda_token3",
         "chapanda_name3",
+        "chapanda_user3",
+        "chapanda_pass3",
         "chapanda_accounts"
       ],
       "author": "許諾",
@@ -2883,6 +2889,20 @@
           "desc": "通知里显示的名字，不填显示“账号1”"
         },
         {
+          "id": "chapanda_user",
+          "name": "账号1 账号",
+          "val": "",
+          "type": "text",
+          "desc": "账号1 的用户名；Token 为空或过期时自动登录拿新 Token"
+        },
+        {
+          "id": "chapanda_pass",
+          "name": "账号1 密码",
+          "val": "",
+          "type": "password",
+          "desc": "账号1 的密码；只保存在手机本地，登录失败会通知你"
+        },
+        {
           "id": "chapanda_token2",
           "name": "账号2 Token",
           "val": "",
@@ -2895,6 +2915,20 @@
           "val": "",
           "type": "text",
           "desc": "通知里显示的名字，不填显示“账号2”"
+        },
+        {
+          "id": "chapanda_user2",
+          "name": "账号2 账号",
+          "val": "",
+          "type": "text",
+          "desc": "账号2 的用户名；Token 为空或过期时自动登录拿新 Token"
+        },
+        {
+          "id": "chapanda_pass2",
+          "name": "账号2 密码",
+          "val": "",
+          "type": "password",
+          "desc": "账号2 的密码；只保存在手机本地，登录失败会通知你"
         },
         {
           "id": "chapanda_token3",
@@ -2911,11 +2945,25 @@
           "desc": "通知里显示的名字，不填显示“账号3”"
         },
         {
+          "id": "chapanda_user3",
+          "name": "账号3 账号",
+          "val": "",
+          "type": "text",
+          "desc": "账号3 的用户名；Token 为空或过期时自动登录拿新 Token"
+        },
+        {
+          "id": "chapanda_pass3",
+          "name": "账号3 密码",
+          "val": "",
+          "type": "password",
+          "desc": "账号3 的密码；只保存在手机本地，登录失败会通知你"
+        },
+        {
           "id": "chapanda_accounts",
           "name": "多账号",
           "val": "",
           "type": "textarea",
-          "desc": "多账号：每行一个 x-admin-token，不限个数；想改通知里的名字就在行首加 名字和一个中文分号，如 小号；token（以前 名字| 的写法也还能用）"
+          "desc": "多账号：每行一个 x-admin-token，不限个数；也可以每行一个 用户名；密码（自动登录），或 名字；用户名；密码；想改通知里的名字就在行首加 名字和一个中文分号，如 小号；token（以前 名字| 的写法也还能用）"
         },
         {
           "id": "chapanda_time_enabled",
@@ -2962,7 +3010,8 @@
       "descs_html": [
         "ChaPanda每日签到，每天自动签到领积分：先查签到状态，没签就拿一道数学加减法验证题、算出答案再签到。",
         "签到时间：默认每天 09:00；打开下面的「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。奖励每天随机 +2~5 积分。",
-        "Token 抓取：打开门户 https://app.chapanda.us.ci/#/portal 一次自动抓取 x-admin-token（只存账号1）。登录还要 Telegram 二次确认，脚本不做账号密码登录。",
+        "账号密码登录：Token 为空或过期时，自动用下面「账号1 账号」「账号1 密码」等栏位登录拿新 Token（登录已不用 Telegram 二次确认）；多账号也可以每行写 用户名；密码。",
+        "Token 抓取（备用）：打开门户 https://app.chapanda.us.ci/#/portal 一次自动抓取 x-admin-token（只存账号1）。",
         "通知里的账号名字可以在下面「账号1 名称」等栏位自定义，不填显示 账号1/2/3；通知里会显示领到的积分和余额。",
         "手动签到去 Loon「脚本」里点「手动运行一次」，或打开插件的「手动运行一次」开关（跑完记得关）。",
         "Loon 插件：<a href=\"loon://import?plugin=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-chapanda/ChaPandaCheckin.plugin\">点击安装 Loon 插件</a>"

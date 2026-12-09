@@ -1,6 +1,7 @@
-// ChaPanda 每日签到：x-admin-token 抓取方式（登录还要 Telegram 二次确认，脚本不做账号密码登录）
-// 账号1/2/3：chapanda_token(+2/+3)，打开门户自动抓取到账号1，或在 BoxJs 里粘贴 x-admin-token
-// 多账号：chapanda_accounts，每行一个 x-admin-token；行首加 名字和一个中文分号可自定义通知里的名字（以前 名字| 的写法也还能用）
+// ChaPanda 每日签到：账号密码登录 + x-admin-token 抓取（登录已不用 Telegram 二次确认，2026-12-09 浏览器实测直接进门户）
+// 账号1/2/3：chapanda_user(+2/+3) + chapanda_pass(+2/+3)，Token 为空或过期时自动登录拿新 Token 并存回 chapanda_token(+2/+3)
+// Token 栏位：chapanda_token(+2/+3)，打开门户自动抓取到账号1，或在 BoxJs 里粘贴 x-admin-token
+// 多账号：chapanda_accounts，每行一个 x-admin-token，或一行一个 用户名；密码（也可加名字：名字；用户名；密码）
 // 通知：固定账号名 chapanda_name(+2/+3)，不填显示 账号1/2/3
 // 状态：GET /api/auth/me/checkin?year={YYYY}&month={M}（本地日期，month 1-12）
 //   返回 {"enabled":true,"balance":7,"checkedInToday":true,"todayReward":3,"rewardMin":2,"rewardMax":5,"days":[...]}
@@ -9,12 +10,16 @@
 //   题目是数学加减法，token 有效期约 3 分钟；解析题目算出答案后立即签到
 // 签到：POST /api/auth/me/checkin，JSON 体 {"captchaToken":"...","captchaAnswer":"10"}
 //   成功返回 {"checkedIn":true,"reward":3,"balance":7,"date":"2026-11-29"}
-// 认证：x-admin-token 请求头；401 表示 Token 已过期，打开门户重新抓取
+// 认证：x-admin-token 请求头；401 表示 Token 已过期，有账号密码时自动登录拿新 Token，否则打开门户重新抓取
+// 登录：POST /api/auth/login，JSON 体 {"username":"...","password":"..."}，成功返回 {"accessToken":"..."}（即 x-admin-token）
+//   pendingApproval 表示仍需 Telegram 确认、mfaRequired 表示需要二次验证，都只通知不停等；429 表示登录尝试过多，绝不重试
 // 奖励每天随机 +2~5 积分；页面未见连续签到奖励规则
 // 网络异常自动重试 2 次（间隔 3 秒，单次超时 60 秒），通知里只显示简短原因，不写 Token 值
 const HOST = "https://app.chapanda.us.ci";
 const PORTAL = HOST + "/#/portal";
 const TOKEN_KEY = "chapanda_token";
+const USER_KEY = "chapanda_user";
+const PASS_KEY = "chapanda_pass";
 const EXTRA_KEY = "chapanda_accounts";
 const NAME_KEY = "chapanda_name";
 const NAME = "ChaPanda";
@@ -191,9 +196,11 @@ function collectAccounts() {
     var suf = n === 0 ? "" : String(n + 1);
     var token = (read(TOKEN_KEY + suf) || "").trim();
     var name = (read(NAME_KEY + suf) || "").trim();
+    var user = (read(USER_KEY + suf) || "").trim();
+    var pass = (read(PASS_KEY + suf) || "").trim();
     var label = name || ("账号" + (n + 1));
-    if (!token) continue;
-    list.push({ label: label, token: token });
+    if (!token && !user) continue;
+    list.push({ label: label, token: token, user: user, pass: pass, tokenKey: TOKEN_KEY + suf });
   }
   var lines = (read(EXTRA_KEY) || "").split("\n");
   for (var i = 0; i < lines.length; i++) {
@@ -201,22 +208,37 @@ function collectAccounts() {
     if (!line) continue;
     var label = "账号" + (list.length + 1);
     var cred = line;
+    var user = "", pass = "";
     var bar = line.indexOf("|");
     if (bar > 0) {
       var nm = line.slice(0, bar).trim();
       var rest = line.slice(bar + 1).trim();
       if (nm && rest) { label = nm; cred = rest; }
     } else {
-      // 名字用中文分号隔开：小号；账号；密码 / 小号；Cookie / 小号；Token（名字里不要带 @、= 号）
-      var semi = line.indexOf("；");
-      if (semi > 0) {
-        var nm2 = line.slice(0, semi).trim();
-        var rest2 = line.slice(semi + 1).trim();
-        if (looksLikeCred(rest2, nm2, true)) { label = nm2; cred = rest2; }
+      var parts = line.split("；");
+      if (parts.length === 3) {
+        // 名字；用户名；密码
+        var nm3 = parts[0].trim(), u3 = parts[1].trim(), p3 = parts[2].trim();
+        if (nm3 && u3 && p3) { label = nm3; user = u3; pass = p3; cred = ""; }
+      } else if (parts.length === 2) {
+        var a = parts[0].trim(), b = parts[1].trim();
+        if (a && b) {
+          // Token 很长（x-admin-token 远超 30 字符），密码一般没这么长：长串当 名字；Token，短串当 用户名；密码
+          if (b.length >= 30 && b.indexOf(" ") === -1) { label = a; cred = b; }
+          else { user = a; pass = b; cred = ""; }
+        }
+      } else {
+        // 名字用中文分号隔开：小号；Token（以前的写法）
+        var semi = line.indexOf("；");
+        if (semi > 0) {
+          var nm2 = line.slice(0, semi).trim();
+          var rest2 = line.slice(semi + 1).trim();
+          if (looksLikeCred(rest2, nm2, true)) { label = nm2; cred = rest2; }
+        }
       }
     }
-    if (!cred) continue;
-    list.push({ label: label, token: cred });
+    if (!cred && !user) continue;
+    list.push({ label: label, token: cred, user: user, pass: pass, tokenKey: "" });
   }
   return list;
 }
@@ -232,11 +254,71 @@ function processNext() {
 }
 
 function runAccount(acct, next) {
+  acct.loginTried = false;
+  if (!acct.token && acct.user && acct.pass) {
+    // 没 Token 但填了账号密码：先登录拿 Token 再签
+    login(acct, function (ok) {
+      if (ok) checkStatus(acct, next); else next();
+    });
+    return;
+  }
   if (!acct.token) {
-    results.push(acct.label + "：Token 为空，打开门户重新抓取");
+    results.push(acct.label + "：Token 和账号密码都没填，打开门户抓取 Token 或在 BoxJs 里填账号密码");
     next(); return;
   }
   checkStatus(acct, next);
+}
+
+// 账号密码登录：POST /api/auth/login，成功返回 accessToken（即 x-admin-token），存回该账号的 Token 栏位
+// 每账号每轮最多登录一次；429 绝不重试；pendingApproval / mfaRequired 只通知不停等
+function login(acct, cb) {
+  acct.loginTried = true;
+  httpReq("POST", {
+    url: HOST + "/api/auth/login",
+    headers: { "Accept": "application/json, text/plain, */*", "User-Agent": UA, "Referer": PORTAL, "Content-Type": "application/json" },
+    body: JSON.stringify({ username: acct.user, password: acct.pass })
+  }, function (e, r, d) {
+    if (e) { results.push(acct.label + "：登录网络异常，" + shortErr(e)); cb(false); return; }
+    var body = parseBody(d);
+    if (r && r.status === 429) {
+      var wait = body ? String(body.msg || body.message || "") : "";
+      results.push(acct.label + "：登录尝试过多" + (wait ? "，" + wait : "，请稍后再试"));
+      cb(false); return;
+    }
+    if (r && (r.status === 401 || r.status === 403)) {
+      results.push(acct.label + "：账号或密码错误");
+      cb(false); return;
+    }
+    if (body && body.pendingApproval) {
+      results.push(acct.label + "：仍需 Telegram 确认，请在 Telegram 里确认后手动再跑一次");
+      cb(false); return;
+    }
+    if (body && body.mfaRequired) {
+      results.push(acct.label + "：账号需要二次验证（MFA），请手动登录后抓取 Token");
+      cb(false); return;
+    }
+    if (body && body.accessToken) {
+      acct.token = String(body.accessToken).trim();
+      if (acct.tokenKey) $persistentStore.write(acct.token, acct.tokenKey);
+      cb(true); return;
+    }
+    var msg = body ? String(body.msg || body.message || body.error || "") : "";
+    results.push(acct.label + "：登录失败，" + (msg || ("HTTP " + (r && r.status))));
+    cb(false);
+  });
+}
+
+// 401 时用账号密码重新登录一次（每账号每轮最多一次），成功后重跑当前步骤；
+// 没账号密码或已试过登录的，报 Token 过期
+function onAuthExpired(acct, retryFn, next) {
+  if (!acct.loginTried && acct.user && acct.pass) {
+    login(acct, function (ok) {
+      if (ok) retryFn(); else next();
+    });
+    return;
+  }
+  results.push(acct.label + "：Token 已过期，打开门户重新抓取或在 BoxJs 里填账号密码");
+  next();
 }
 
 function checkStatus(acct, next) {
@@ -245,7 +327,7 @@ function checkStatus(acct, next) {
     headers: headersFor(acct)
   }, function (e, r, d) {
     if (e) { results.push(acct.label + "：查询签到状态网络异常，" + shortErr(e)); next(); return; }
-    if (r && r.status === 401) { results.push(acct.label + "：Token 已过期，打开门户重新抓取"); next(); return; }
+    if (r && r.status === 401) { onAuthExpired(acct, function () { checkStatus(acct, next); }, next); return; }
     var body = parseBody(d);
     if (!body || typeof body.checkedInToday === "undefined") {
       results.push(acct.label + "：查询签到状态失败，服务器返回无法解析（HTTP " + (r && r.status) + "）");
@@ -269,7 +351,7 @@ function fetchCaptcha(acct, next, retry) {
     headers: headersFor(acct)
   }, function (e, r, d) {
     if (e) { results.push(acct.label + "：获取验证题网络异常，" + shortErr(e)); next(); return; }
-    if (r && r.status === 401) { results.push(acct.label + "：Token 已过期，打开门户重新抓取"); next(); return; }
+    if (r && r.status === 401) { onAuthExpired(acct, function () { fetchCaptcha(acct, next, retry); }, next); return; }
     var body = parseBody(d);
     if (!body || !body.token || !body.question) {
       results.push(acct.label + "：获取验证题失败，服务器返回无法解析（HTTP " + (r && r.status) + "）");
@@ -302,7 +384,7 @@ function claim(acct, captchaToken, captchaAnswer, next, retry) {
     body: JSON.stringify({ captchaToken: captchaToken, captchaAnswer: captchaAnswer })
   }, function (e, r, d) {
     if (e) { results.push(acct.label + "：签到网络异常，" + shortErr(e)); next(); return; }
-    if (r && r.status === 401) { results.push(acct.label + "：Token 已过期，打开门户重新抓取"); next(); return; }
+    if (r && r.status === 401) { onAuthExpired(acct, function () { claim(acct, captchaToken, captchaAnswer, next, retry); }, next); return; }
     var body = parseBody(d);
     if (isAlreadySigned(body)) {
       var tail = "";
@@ -336,7 +418,7 @@ function finish() {
   // 跑完一轮就写 done，不管成功失败（失败也不再每分钟重试）
   $persistentStore.write(todayStr(), TIME_DONE_KEY);
   if (results.length === 0) {
-    $notification.post(NAME + "签到", "还没填账号", "打开门户一次自动抓取 Token，或在 BoxJs 里粘贴 x-admin-token");
+    $notification.post(NAME + "签到", "还没填账号", "打开门户一次自动抓取 Token，或在 BoxJs 里填账号密码");
   } else {
     $notification.post(NAME + "签到", "共 " + results.length + " 个账号", results.join("\n"));
   }
