@@ -1,12 +1,14 @@
 // 中转站签到合集 Token 抓取：按请求域名分站保存 Authorization 请求头（原样保存，签到时原样发送）
 //   mengmaai.pro -> mengma_token；demo.yeelo.fun -> yeelo_token
 //   img.pipiwangcom.com -> pipi_token + pipi_cookie（两个头都保存）
+//   new.orbitix.site -> orbitix_token
 // 只存到各站的账号1，多账号在 BoxJs 里粘贴；没变时不重复通知
 // 每个站的抓取由插件里对应的“抓取开关-站名”控制，本脚本只按域名分流
 var SITES = [
   { host: "mengmaai.pro", name: "萌马", tokenKey: "mengma_token", cookieKey: "", nameKey: "mengma_name" },
   { host: "demo.yeelo.fun", name: "Yeelo", tokenKey: "yeelo_token", cookieKey: "", nameKey: "yeelo_name" },
   { host: "img.pipiwangcom.com", name: "皮皮", tokenKey: "pipi_token", cookieKey: "pipi_cookie", nameKey: "pipi_name" },
+  { host: "new.orbitix.site", name: "Orbitix", tokenKey: "orbitix_token", cookieKey: "", nameKey: "orbitix_name" },
 ];
 
 function main() {

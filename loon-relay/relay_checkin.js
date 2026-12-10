@@ -1,11 +1,12 @@
-// 中转站签到合集：萌马 + Yeelo + 皮皮，三站一次跑完，每站单独报结果
+// 中转站签到合集：萌马 + Yeelo + 皮皮 + Orbitix，四站一次跑完，每站单独报结果
 // 认证：全部 Token-only（Authorization 请求头原样发送），不做账号密码登录
 //   萌马：打开 https://mengmaai.pro/checkin 抓取到 mengma_token（账号1）
 //   Yeelo：打开 https://demo.yeelo.fun/admin/user-info 抓取到 yeelo_token（账号1）
 //   皮皮：打开 https://img.pipiwangcom.com/ 抓取 Authorization + Cookie 到 pipi_token / pipi_cookie（账号1）
+//   Orbitix：打开 https://new.orbitix.site/profile 抓取到 orbitix_token（账号1）
 // 每站 3 个固定栏位 + 多账号文本框（每行一个 Authorization，行首加 名字和中文分号可自定义通知里的名字；皮皮多账号还可以在后面再加一个中文分号接 Cookie）
 // 每站单独开关：抓取开关-站名、站名每日签到（自动）、手动运行一次-站名；手动只跑那一个站，不查 done 标志
-// 区间签到：三站共用一个签到时间设置（relay_time_*），默认 09:00，目标时间起 60 分钟窗口内跑，每站单独写 done 标志，一站失败不影响其他站
+// 区间签到：四站共用一个签到时间设置（relay_time_*），默认 09:00，目标时间起 60 分钟窗口内跑，每站单独写 done 标志，一站失败不影响其他站
 // 网络异常自动重试 2 次（间隔 3 秒，单次超时 60 秒），通知里只显示简短原因，不写 Token 值
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1";
 const START_MS = Date.now();
@@ -91,6 +92,9 @@ var STATIONS = [
   { id: "pipi", name: "皮皮", page: "https://img.pipiwangcom.com/", host: "https://img.pipiwangcom.com",
     tokenKey: "pipi_token", cookieKey: "pipi_cookie", nameKey: "pipi_name", extraKey: "pipi_accounts",
     doneKey: "relay_pipi_done", manualDoneKey: "relay_pipi_manual_done" },
+  { id: "orbitix", name: "Orbitix", page: "https://new.orbitix.site/profile", host: "https://new.orbitix.site",
+    tokenKey: "orbitix_token", cookieKey: "", nameKey: "orbitix_name", extraKey: "orbitix_accounts",
+    doneKey: "relay_orbitix_done", manualDoneKey: "relay_orbitix_manual_done" },
 ];
 function stationById(id) {
   for (var i = 0; i < STATIONS.length; i++) if (STATIONS[i].id === id) return STATIONS[i];
@@ -484,6 +488,96 @@ function pipiClaim(st, acct, next) {
   });
 }
 
+// ---------- Orbitix：New API 签到，随机额度 ----------
+// 状态 GET /api/user/checkin?month=YYYY-MM；签到 POST /api/user/checkin（无请求体）
+// 奖励是 quota，站内 500000 quota = $1，单次约 $11~$19；POST 后端可能挂 Turnstile 验证，遇到只报一次不重试
+function fmtUsdQuota(q) {
+  if (typeof q !== "number") return null;
+  return "$" + (q / 500000).toFixed(2);
+}
+function isTurnstileText(s) {
+  if (!s) return false;
+  var t = String(s);
+  return /turnstile/i.test(t) || /challenge/i.test(t) || t.indexOf("人机") !== -1 || t.indexOf("验证") !== -1;
+}
+function orbitixTodayReward(body) {
+  if (!body || !body.data || !body.data.stats || !body.data.stats.records) return null;
+  var today = todayStr();
+  var recs = body.data.stats.records;
+  for (var i = 0; i < recs.length; i++) {
+    if (recs[i].checkin_date === today && typeof recs[i].quota_awarded === "number") return recs[i].quota_awarded;
+  }
+  return null;
+}
+function orbitixStatus(st, acct, next) {
+  httpReq("GET", {
+    url: st.host + "/api/user/checkin?month=" + todayStr().slice(0, 7),
+    headers: headersFor(st, acct)
+  }, function (e, r, d) {
+    if (e) { pushLine(st, acct.label + "：查询签到状态网络异常，" + shortErr(e)); next(); return; }
+    if (r && r.status === 401) { pushLine(st, acct.label + "：Token 已过期，打开个人资料页重新抓取"); next(); return; }
+    var body = parseBody(d);
+    if (!body || body.success !== true || !body.data || !body.data.stats || typeof body.data.stats.checked_in_today === "undefined") {
+      if (isTurnstileText(d) || (body && isTurnstileText(body.message || body.msg || ""))) {
+        pushLine(st, acct.label + "：需要人机验证，自动签到做不了");
+        next(); return;
+      }
+      pushLine(st, acct.label + "：查询签到状态失败，服务器返回无法解析（HTTP " + (r && r.status) + "）");
+      next(); return;
+    }
+    var data = body.data;
+    if (data.enabled === false) {
+      pushLine(st, acct.label + "：签到未开启");
+      next(); return;
+    }
+    if (data.stats.checked_in_today) {
+      var tail = "";
+      var reward = orbitixTodayReward(body);
+      if (reward !== null) tail += "，+" + fmtUsdQuota(reward);
+      if (typeof data.stats.total_checkins === "number") tail += "，累计签到 " + data.stats.total_checkins + " 次";
+      pushLine(st, acct.label + "：今日已签到" + tail);
+      next(); return;
+    }
+    orbitixClaim(st, acct, next);
+  });
+}
+function orbitixClaim(st, acct, next) {
+  httpReq("POST", {
+    url: st.host + "/api/user/checkin",
+    headers: headersFor(st, acct),
+    body: ""
+  }, function (e, r, d) {
+    if (e) { pushLine(st, acct.label + "：签到网络异常，" + shortErr(e)); next(); return; }
+    if (r && r.status === 401) { pushLine(st, acct.label + "：Token 已过期，打开个人资料页重新抓取"); next(); return; }
+    var body = parseBody(d);
+    if (isTurnstileText(d) || (body && isTurnstileText(body.message || body.msg || ""))) {
+      pushLine(st, acct.label + "：需要人机验证，自动签到做不了");
+      next(); return;
+    }
+    if (isAlreadySigned(body)) {
+      var tail = "";
+      var reward = orbitixTodayReward(body);
+      if (reward !== null) tail += "，+" + fmtUsdQuota(reward);
+      pushLine(st, acct.label + "：今日已签到" + tail);
+      next(); return;
+    }
+    var awarded = null;
+    if (body && body.data && typeof body.data.quota_awarded === "number") awarded = body.data.quota_awarded;
+    else if (body && typeof body.quota_awarded === "number") awarded = body.quota_awarded;
+    if (body && body.success === true && awarded !== null) {
+      pushLine(st, acct.label + "：签到成功，+" + fmtUsdQuota(awarded));
+      next(); return;
+    }
+    if (body && body.success === true) {
+      pushLine(st, acct.label + "：签到成功");
+      next(); return;
+    }
+    var msg = body ? String(body.msg || body.message || body.error || "") : "";
+    pushLine(st, acct.label + "：签到失败，" + (msg || ("服务器返回无法解析（HTTP " + (r && r.status) + "）")));
+    next();
+  });
+}
+
 // ---------- 汇总执行 ----------
 var results = []; // 每行已经带站名前缀，如 "萌马·账号1：..."
 var queue = [];
@@ -498,6 +592,7 @@ function stationRunner(st, acct, next) {
   if (st.id === "mengma") mengmaStatus(st, acct, next);
   else if (st.id === "yeelo") yeeloStatus(st, acct, next);
   else if (st.id === "pipi") pipiStatus(st, acct, next);
+  else if (st.id === "orbitix") orbitixStatus(st, acct, next);
   else next();
 }
 function processNext() {
