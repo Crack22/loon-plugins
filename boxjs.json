@@ -3364,7 +3364,7 @@
       "author": "許諾",
       "descs_html": [
         "MengMa每日签到+盲盒抽奖，每天自动签到领 10~15 余额，连签每 7 天多 +5 余额和 1 次抽奖机会，签完自动抽盲盒（奖品 1/2/5/10/20/50 余额或谢谢参与）。",
-        "签到时间：四站共用一个时间，默认每天 09:00；在「中转站签到合集·签到时间」里打开「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
+        "签到时间：五站共用一个时间，默认每天 09:00；在「中转站签到合集·签到时间」里打开「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
         "Token 抓取：打开签到页 https://mengmaai.pro/checkin 一次自动抓取 Authorization（只存账号1）。登录是 LinuxDO OAuth / 邮箱+密码，脚本不做账号密码登录。",
         "通知里的账号名字可以在下面「账号1 名称」等栏位自定义，不填显示 账号1/2/3；通知里会显示领到的余额、连签天数和盲盒奖品。",
         "手动签到：在 Loon 插件里打开「手动运行一次-萌马」开关，只跑萌马一次，跑完记得关。",
@@ -3441,7 +3441,7 @@
       "author": "許諾",
       "descs_html": [
         "Yeelo每日签到，每天自动签到领 Credit：先查签到状态，没签就用运气签到（随机模式）签到。奖励是 draw_credits，3 天有效；固定奖励 10 Credit，运气签到随机给。",
-        "签到时间：四站共用一个时间，默认每天 09:00；在「中转站签到合集·签到时间」里打开「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
+        "签到时间：五站共用一个时间，默认每天 09:00；在「中转站签到合集·签到时间」里打开「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
         "Token 抓取：打开用户中心 https://demo.yeelo.fun/admin/user-info 一次自动抓取 Authorization 请求头（只存账号1）。登录是 LinuxDO，脚本不做账号密码登录。",
         "通知里的账号名字可以在下面「账号1 名称」等栏位自定义，不填显示 账号1/2/3；通知里会显示领到的 Credit 和余额。",
         "手动签到：在 Loon 插件里打开「手动运行一次-Yeelo」开关，只跑 Yeelo 一次，跑完记得关。",
@@ -3518,7 +3518,7 @@
       "author": "許諾",
       "descs_html": [
         "皮皮每日签到，每天自动签到随机领 100~200 积分；认证要 Authorization 和 Cookie 两个头。",
-        "签到时间：四站共用一个时间，默认每天 09:00；在「中转站签到合集·签到时间」里打开「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
+        "签到时间：五站共用一个时间，默认每天 09:00；在「中转站签到合集·签到时间」里打开「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
         "Token 抓取：打开网站 https://img.pipiwangcom.com/ 一次自动抓取 Authorization 和 Cookie（只存账号1）。登录是 LinuxDO / Google / 预置账号，脚本不做账号密码登录。",
         "通知里的账号名字可以在下面「账号1 名称」等栏位自定义，不填显示 账号1/2/3；通知里会显示领到的积分。",
         "手动签到：在 Loon 插件里打开「手动运行一次-皮皮」开关，只跑皮皮一次，跑完记得关。",
@@ -3619,7 +3619,7 @@
       "author": "許諾",
       "descs_html": [
         "Orbitix每日签到，每天自动签到领随机额度：先查签到状态，没签就自动签到。奖励是 quota，站内 500000 quota = $1，单次约 $11~$19。",
-        "签到时间：四站共用一个时间，默认每天 09:00；在「中转站签到合集·签到时间」里打开「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
+        "签到时间：五站共用一个时间，默认每天 09:00；在「中转站签到合集·签到时间」里打开「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
         "Token 抓取：打开个人资料页 https://new.orbitix.site/profile 一次自动抓取 Authorization 请求头（只存账号1）。登录是 LinuxDO，脚本不做账号密码登录。",
         "通知里的账号名字可以在下面「账号1 名称」等栏位自定义，不填显示 账号1/2/3；通知里会显示领到的额度（美元）。",
         "手动签到：在 Loon 插件里打开「手动运行一次-Orbitix」开关，只跑 Orbitix 一次，跑完记得关。",
@@ -3695,9 +3695,86 @@
     {
       "author": "許諾",
       "descs_html": [
-        "中转站签到合集·签到时间：萌马、Yeelo、皮皮四站共用一个签到时间，默认每天 09:00。",
+        "OmniAI每日签到，每天自动签到领额度：先查签到状态，没签就自动签到。首次 $288，连续签到每天比前一天多 $10，漏签从 $288 重开，每月 1 日重置。",
+        "签到时间：五站共用一个时间，默认每天 09:00；在「中转站签到合集·签到时间」里打开「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
+        "Token 抓取：打开签到页 https://sub.omniai.cc/custom/daily-checkin 一次自动抓取 Authorization 请求头（只存账号1）。登录是邮箱+密码，脚本不做账号密码登录。",
+        "通知里的账号名字可以在下面「账号1 名称」等栏位自定义，不填显示 账号1/2/3；通知里会显示领到的额度。",
+        "手动签到：在 Loon 插件里打开「手动运行一次-OmniAI」开关，只跑 OmniAI 一次，跑完记得关。",
+        "Loon 插件：<a href=\"loon://import?plugin=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/RelayCheckin.plugin\">点击安装 Loon 插件</a>"
+      ],
+      "icons": [
+        "https://sub.omniai.cc/favicon.ico"
+      ],
+      "id": "omniai_checkin",
+      "keys": [
+        "omniai_token",
+        "omniai_name",
+        "omniai_token2",
+        "omniai_name2",
+        "omniai_token3",
+        "omniai_name3",
+        "omniai_accounts"
+      ],
+      "name": "OmniAI每日签到",
+      "repo": "https://github.com/Crack22/loon-plugins",
+      "settings": [
+        {
+          "desc": "账号1 的 Authorization 请求头：打开签到页 https://sub.omniai.cc/custom/daily-checkin 自动抓取，或手动粘贴 Authorization 请求头",
+          "id": "omniai_token",
+          "name": "OmniAI 账号1 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号1”",
+          "id": "omniai_name",
+          "name": "OmniAI 账号1 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "第 2 个OmniAI账号的 Authorization 请求头",
+          "id": "omniai_token2",
+          "name": "OmniAI 账号2 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号2”",
+          "id": "omniai_name2",
+          "name": "OmniAI 账号2 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "第 3 个OmniAI账号的 Authorization 请求头",
+          "id": "omniai_token3",
+          "name": "OmniAI 账号3 Token",
+          "type": "password",
+          "val": ""
+        },
+        {
+          "desc": "通知里显示的名字，不填显示“账号3”",
+          "id": "omniai_name3",
+          "name": "OmniAI 账号3 名称",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "desc": "多账号：每行一个 Authorization 请求头，不限个数；想改通知里的名字就在行首加 名字和一个中文分号，如 小号；token（以前 名字| 的写法也还能用）",
+          "id": "omniai_accounts",
+          "name": "OmniAI 多账号",
+          "type": "textarea",
+          "val": ""
+        }
+      ]
+    },
+    {
+      "author": "許諾",
+      "descs_html": [
+        "中转站签到合集·签到时间：萌马、Yeelo、皮皮五站共用一个签到时间，默认每天 09:00。",
         "打开下面的「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
-        "各站的 Token 填在各自的应用里：萌马每日签到 / Yeelo每日签到 / 皮皮每日签到 / Orbitix每日签到。",
+        "各站的 Token 填在各自的应用里：萌马每日签到 / Yeelo每日签到 / 皮皮每日签到 / Orbitix每日签到 / OmniAI每日签到。",
         "Loon 插件：<a href=\"loon://import?plugin=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-relay/RelayCheckin.plugin\">点击安装 Loon 插件</a>"
       ],
       "icons": [

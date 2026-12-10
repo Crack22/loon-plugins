@@ -1,12 +1,13 @@
-// 中转站签到合集：萌马 + Yeelo + 皮皮 + Orbitix，四站一次跑完，每站单独报结果
+// 中转站签到合集：萌马 + Yeelo + 皮皮 + Orbitix + OmniAI，五站一次跑完，每站单独报结果
 // 认证：全部 Token-only（Authorization 请求头原样发送），不做账号密码登录
 //   萌马：打开 https://mengmaai.pro/checkin 抓取到 mengma_token（账号1）
 //   Yeelo：打开 https://demo.yeelo.fun/admin/user-info 抓取到 yeelo_token（账号1）
 //   皮皮：打开 https://img.pipiwangcom.com/ 抓取 Authorization + Cookie 到 pipi_token / pipi_cookie（账号1）
 //   Orbitix：打开 https://new.orbitix.site/profile 抓取到 orbitix_token（账号1）
+//   OmniAI：打开 https://sub.omniai.cc/custom/daily-checkin 抓取到 omniai_token（账号1）
 // 每站 3 个固定栏位 + 多账号文本框（每行一个 Authorization，行首加 名字和中文分号可自定义通知里的名字；皮皮多账号还可以在后面再加一个中文分号接 Cookie）
 // 每站单独开关：抓取开关-站名、站名每日签到（自动）、手动运行一次-站名；手动只跑那一个站，不查 done 标志
-// 区间签到：四站共用一个签到时间设置（relay_time_*），默认 09:00，目标时间起 60 分钟窗口内跑，每站单独写 done 标志，一站失败不影响其他站
+// 区间签到：五站共用一个签到时间设置（relay_time_*），默认 09:00，目标时间起 60 分钟窗口内跑，每站单独写 done 标志，一站失败不影响其他站
 // 网络异常自动重试 2 次（间隔 3 秒，单次超时 60 秒），通知里只显示简短原因，不写 Token 值
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1";
 const START_MS = Date.now();
@@ -95,6 +96,9 @@ var STATIONS = [
   { id: "orbitix", name: "Orbitix", page: "https://new.orbitix.site/profile", host: "https://new.orbitix.site",
     tokenKey: "orbitix_token", cookieKey: "", nameKey: "orbitix_name", extraKey: "orbitix_accounts",
     doneKey: "relay_orbitix_done", manualDoneKey: "relay_orbitix_manual_done" },
+  { id: "omniai", name: "OmniAI", page: "https://sub.omniai.cc/custom/daily-checkin", host: "https://sub.omniai.cc",
+    tokenKey: "omniai_token", cookieKey: "", nameKey: "omniai_name", extraKey: "omniai_accounts",
+    doneKey: "relay_omniai_done", manualDoneKey: "relay_omniai_manual_done" },
 ];
 function stationById(id) {
   for (var i = 0; i < STATIONS.length; i++) if (STATIONS[i].id === id) return STATIONS[i];
@@ -578,6 +582,73 @@ function orbitixClaim(st, acct, next) {
   });
 }
 
+// ---------- OmniAI：Sub2API 每日签到 ----------
+// 状态 GET /api/checkin/status；签到 POST /api/checkin（无请求体）
+// 奖励：首次 $288，连签每天比前一天多 $10，漏签从 $288 重开，每月 1 日重置；重复签到返回 409，视为已签到
+function omniaiStatus(st, acct, next) {
+  httpReq("GET", {
+    url: st.host + "/api/checkin/status",
+    headers: headersFor(st, acct)
+  }, function (e, r, d) {
+    if (e) { pushLine(st, acct.label + "：查询签到状态网络异常，" + shortErr(e)); next(); return; }
+    if (r && r.status === 401) { pushLine(st, acct.label + "：Token 已过期，打开签到页重新抓取"); next(); return; }
+    var body = parseBody(d);
+    var data = body ? (body.data || body) : null;
+    if (!body || !data || typeof data.checked_in === "undefined") {
+      pushLine(st, acct.label + "：查询签到状态失败，服务器返回无法解析（HTTP " + (r && r.status) + "）");
+      next(); return;
+    }
+    if (data.enabled === false) {
+      pushLine(st, acct.label + "：签到未开启");
+      next(); return;
+    }
+    if (data.checked_in === true) {
+      var tail = "";
+      if (typeof data.amount === "number") tail += "，+$" + fmtNum(data.amount);
+      pushLine(st, acct.label + "：今日已签到" + tail);
+      next(); return;
+    }
+    omniaiClaim(st, acct, next);
+  });
+}
+function omniaiClaim(st, acct, next) {
+  httpReq("POST", {
+    url: st.host + "/api/checkin",
+    headers: headersFor(st, acct),
+    body: ""
+  }, function (e, r, d) {
+    if (e) { pushLine(st, acct.label + "：签到网络异常，" + shortErr(e)); next(); return; }
+    if (r && r.status === 401) { pushLine(st, acct.label + "：Token 已过期，打开签到页重新抓取"); next(); return; }
+    if (r && r.status === 409) {
+      pushLine(st, acct.label + "：今日已签到");
+      next(); return;
+    }
+    var body = parseBody(d);
+    if (isAlreadySigned(body)) {
+      var tail = "";
+      var dd = body ? (body.data || body) : null;
+      if (dd && typeof dd.amount === "number") tail += "，+$" + fmtNum(dd.amount);
+      pushLine(st, acct.label + "：今日已签到" + tail);
+      next(); return;
+    }
+    var data = body ? (body.data || null) : null;
+    var amount = null;
+    if (data && typeof data.amount === "number") amount = data.amount;
+    else if (body && typeof body.amount === "number") amount = body.amount;
+    if (amount !== null) {
+      pushLine(st, acct.label + "：签到成功，+$" + fmtNum(amount));
+      next(); return;
+    }
+    if (body && (body.code === 0 || body.code === 200 || body.success === true)) {
+      pushLine(st, acct.label + "：签到成功");
+      next(); return;
+    }
+    var msg = body ? String(body.msg || body.message || body.error || "") : "";
+    pushLine(st, acct.label + "：签到失败，" + (msg || ("服务器返回无法解析（HTTP " + (r && r.status) + "）")));
+    next();
+  });
+}
+
 // ---------- 汇总执行 ----------
 var results = []; // 每行已经带站名前缀，如 "萌马·账号1：..."
 var queue = [];
@@ -593,6 +664,7 @@ function stationRunner(st, acct, next) {
   else if (st.id === "yeelo") yeeloStatus(st, acct, next);
   else if (st.id === "pipi") pipiStatus(st, acct, next);
   else if (st.id === "orbitix") orbitixStatus(st, acct, next);
+  else if (st.id === "omniai") omniaiStatus(st, acct, next);
   else next();
 }
 function processNext() {
