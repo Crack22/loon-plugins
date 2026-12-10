@@ -1,13 +1,14 @@
-// 中转站签到合集：萌马 + Yeelo + 皮皮 + Orbitix + OmniAI，五站一次跑完，每站单独报结果
+// 中转站签到合集：萌马 + Yeelo + 皮皮 + Orbitix + OmniAI + 大肥鱼，六站一次跑完，每站单独报结果
 // 认证：全部 Token-only（Authorization 请求头原样发送），不做账号密码登录
 //   萌马：打开 https://mengmaai.pro/checkin 抓取到 mengma_token（账号1）
 //   Yeelo：打开 https://demo.yeelo.fun/admin/user-info 抓取到 yeelo_token（账号1）
 //   皮皮：打开 https://img.pipiwangcom.com/ 抓取 Authorization + Cookie 到 pipi_token / pipi_cookie（账号1）
 //   Orbitix：打开 https://new.orbitix.site/profile 抓取到 orbitix_token（账号1）
 //   OmniAI：打开 https://sub.omniai.cc/custom/daily-checkin 抓取到 omniai_token（账号1）
+//   大肥鱼：打开 https://apikey.casa/redeem 抓取到 apikey_token（账号1）
 // 每站 3 个固定栏位 + 多账号文本框（每行一个 Authorization，行首加 名字和中文分号可自定义通知里的名字；皮皮多账号还可以在后面再加一个中文分号接 Cookie）
 // 每站单独开关：抓取开关-站名、站名每日签到（自动）、手动运行一次-站名；手动只跑那一个站，不查 done 标志
-// 区间签到：五站共用一个签到时间设置（relay_time_*），默认 09:00，目标时间起 60 分钟窗口内跑，每站单独写 done 标志，一站失败不影响其他站
+// 区间签到：六站共用一个签到时间设置（relay_time_*），默认 09:00，目标时间起 60 分钟窗口内跑，每站单独写 done 标志，一站失败不影响其他站
 // 网络异常自动重试 2 次（间隔 3 秒，单次超时 60 秒），通知里只显示简短原因，不写 Token 值
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1";
 const START_MS = Date.now();
@@ -15,7 +16,7 @@ const DEADLINE_MS = 480000; // 整轮 480 秒上限，超时停下并汇总已�
 
 function read(k) { return $persistentStore.read(k) || ""; }
 
-// ---------- 自定义签到时间（三站共用） ----------
+// ---------- 自定义签到时间（六站共用） ----------
 // relay_time_enabled：开关，启用自定义签到时间（默认关 = 每天 09:00）
 // relay_time_mode：fixed = 指定时间 / random = 时间区间随机
 // relay_time：指定时间 "HH:MM"，如 09:30
@@ -99,6 +100,9 @@ var STATIONS = [
   { id: "omniai", name: "OmniAI", page: "https://sub.omniai.cc/custom/daily-checkin", host: "https://sub.omniai.cc",
     tokenKey: "omniai_token", cookieKey: "", nameKey: "omniai_name", extraKey: "omniai_accounts",
     doneKey: "relay_omniai_done", manualDoneKey: "relay_omniai_manual_done" },
+  { id: "apikey", name: "大肥鱼", page: "https://apikey.casa/redeem", host: "https://apikey.casa",
+    tokenKey: "apikey_token", cookieKey: "", nameKey: "apikey_name", extraKey: "apikey_accounts",
+    doneKey: "relay_apikey_done", manualDoneKey: "relay_apikey_manual_done" },
 ];
 function stationById(id) {
   for (var i = 0; i < STATIONS.length; i++) if (STATIONS[i].id === id) return STATIONS[i];
@@ -649,6 +653,65 @@ function omniaiClaim(st, acct, next) {
   });
 }
 
+// ---------- 大肥鱼：每日签到领余额 ----------
+// 状态 GET /api/v1/redeem/checkin?timezone=Asia%2FShanghai；签到 POST /api/v1/redeem/checkin（无请求体）
+// 统一信封 {code:0, data:{checked_in, reward}, message}；reward 是当日奖励金额（美元，12 月 10 日是 $20）；reward <= 0 表示签到暂未开启
+// 401 报 Token 过期（刷新接口需 refresh_token，v1 不做自动刷新，401 就报过期让用户重开页面抓）
+function apikeyStatus(st, acct, next) {
+  httpReq("GET", {
+    url: st.host + "/api/v1/redeem/checkin?timezone=Asia%2FShanghai",
+    headers: headersFor(st, acct)
+  }, function (e, r, d) {
+    if (e) { pushLine(st, acct.label + "：查询签到状态网络异常，" + shortErr(e)); next(); return; }
+    if (r && r.status === 401) { pushLine(st, acct.label + "：Token 已过期，打开兑换页重新抓取"); next(); return; }
+    var body = parseBody(d);
+    if (!body || body.code !== 0 || !body.data || typeof body.data.checked_in === "undefined") {
+      pushLine(st, acct.label + "：查询签到状态失败，服务器返回无法解析（HTTP " + (r && r.status) + "）");
+      next(); return;
+    }
+    var data = body.data;
+    if (typeof data.reward === "number" && data.reward <= 0) {
+      pushLine(st, acct.label + "：签到暂未开启");
+      next(); return;
+    }
+    if (data.checked_in === true) {
+      var tail = "";
+      if (typeof data.reward === "number") tail += "，+$" + fmtNum(data.reward);
+      pushLine(st, acct.label + "：今日已签到" + tail);
+      next(); return;
+    }
+    apikeyClaim(st, acct, next);
+  });
+}
+function apikeyClaim(st, acct, next) {
+  httpReq("POST", {
+    url: st.host + "/api/v1/redeem/checkin",
+    headers: headersFor(st, acct),
+    body: ""
+  }, function (e, r, d) {
+    if (e) { pushLine(st, acct.label + "：签到网络异常，" + shortErr(e)); next(); return; }
+    if (r && r.status === 401) { pushLine(st, acct.label + "：Token 已过期，打开兑换页重新抓取"); next(); return; }
+    var body = parseBody(d);
+    if (isAlreadySigned(body)) {
+      var tail = "";
+      var dd = body ? (body.data || body) : null;
+      if (dd && typeof dd.reward === "number") tail += "，+$" + fmtNum(dd.reward);
+      pushLine(st, acct.label + "：今日已签到" + tail);
+      next(); return;
+    }
+    if (!body || body.code !== 0 || !body.data) {
+      var msg = body ? String(body.msg || body.message || "") : "";
+      pushLine(st, acct.label + "：签到失败，" + (msg || ("服务器返回无法解析（HTTP " + (r && r.status) + "）")));
+      next(); return;
+    }
+    var data = body.data;
+    var line = acct.label + "：签到成功";
+    if (typeof data.reward === "number") line += "，+$" + fmtNum(data.reward);
+    pushLine(st, line);
+    next();
+  });
+}
+
 // ---------- 汇总执行 ----------
 var results = []; // 每行已经带站名前缀，如 "萌马·账号1：..."
 var queue = [];
@@ -665,6 +728,7 @@ function stationRunner(st, acct, next) {
   else if (st.id === "pipi") pipiStatus(st, acct, next);
   else if (st.id === "orbitix") orbitixStatus(st, acct, next);
   else if (st.id === "omniai") omniaiStatus(st, acct, next);
+  else if (st.id === "apikey") apikeyStatus(st, acct, next);
   else next();
 }
 function processNext() {

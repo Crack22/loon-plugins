@@ -3,6 +3,7 @@
 //   img.pipiwangcom.com -> pipi_token + pipi_cookie（两个头都保存）
 //   new.orbitix.site -> orbitix_token
 //   sub.omniai.cc -> omniai_token
+//   apikey.casa -> apikey_token
 // 只存到各站的账号1，多账号在 BoxJs 里粘贴；没变时不重复通知
 // 每个站的抓取由插件里对应的“抓取开关-站名”控制，本脚本只按域名分流
 var SITES = [
@@ -11,6 +12,7 @@ var SITES = [
   { host: "img.pipiwangcom.com", name: "皮皮", tokenKey: "pipi_token", cookieKey: "pipi_cookie", nameKey: "pipi_name" },
   { host: "new.orbitix.site", name: "Orbitix", tokenKey: "orbitix_token", cookieKey: "", nameKey: "orbitix_name" },
   { host: "sub.omniai.cc", name: "OmniAI", tokenKey: "omniai_token", cookieKey: "", nameKey: "omniai_name" },
+  { host: "apikey.casa", name: "大肥鱼", tokenKey: "apikey_token", cookieKey: "", nameKey: "apikey_name" },
 ];
 
 function main() {
