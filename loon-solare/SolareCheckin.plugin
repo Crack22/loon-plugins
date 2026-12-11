@@ -1,0 +1,17 @@
+#!name=Solare每日签到
+#!desc=Solare每日签到领 Sun：每天先查 Sun 余额和可领时间，到了时间就领 +5 Sun（连签最高 +60%，7 天），签到结果会通知你（签到时间在 BoxJs 里设置，默认 09:00，也可以指定时间或在时间区间内随机）。\nCookie 过期时自动用账号密码登录拿新 Cookie（在 BoxJs 里填账号密码）；也可以打开控制台 https://me.solare.cc/ 一次自动抓取（只存账号1），或在 BoxJs 里粘贴完整 Cookie。\n多账号：在 BoxJs「多账号」里每行一个完整 Cookie，或一行一个 用户名；密码。\n账号密码只保存在你手机本地，不会上传。
+#!author=許諾
+#!icon=https://me.solare.cc/favicon.svg
+#!homepage=https://github.com/Crack22/loon-plugins
+
+[Argument]
+capture = switch,true,tag=Cookie抓取,desc=打开后，打开控制台会自动抓取 Cookie；抓完可以关掉
+manualRun = switch,false,tag=手动运行一次,desc=打开后运行一次，手动关闭
+
+[Script]
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-solare/solare_checkin.js, img-url=https://me.solare.cc/favicon.svg, tag=Solare签到, enable=true
+cron "* * * * *" script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-solare/solare_checkin.js, img-url=https://me.solare.cc/favicon.svg, tag=手动运行一次, argument=[{manualRun}], enable={manualRun}
+http-request ^https?://me\.solare\.cc/api/ script-path=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-solare/solare_cookie.js, img-url=https://me.solare.cc/favicon.svg, requires-body=false, tag=Solare Cookie抓取, enable={capture}
+
+[MITM]
+hostname = me.solare.cc

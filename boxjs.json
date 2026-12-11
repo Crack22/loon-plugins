@@ -4027,6 +4027,174 @@
       ]
     },
     {
+      "id": "solare_checkin",
+      "name": "Solare每日签到",
+      "keys": [
+        "solare_cookie",
+        "solare_name",
+        "solare_user",
+        "solare_pass",
+        "solare_cookie2",
+        "solare_name2",
+        "solare_user2",
+        "solare_pass2",
+        "solare_cookie3",
+        "solare_name3",
+        "solare_user3",
+        "solare_pass3",
+        "solare_accounts",
+        "solare_time_enabled",
+        "solare_time_mode",
+        "solare_time",
+        "solare_time_range"
+      ],
+      "author": "許諾",
+      "repo": "https://github.com/Crack22/loon-plugins",
+      "settings": [
+        {
+          "id": "solare_cookie",
+          "name": "账号1 Cookie",
+          "val": "",
+          "type": "textarea",
+          "desc": "账号1 的 Cookie：打开控制台 https://me.solare.cc/ 自动抓取，或手动粘贴完整 Cookie"
+        },
+        {
+          "id": "solare_name",
+          "name": "账号1 名称",
+          "val": "",
+          "type": "text",
+          "desc": "通知里显示的名字，不填显示“账号1”"
+        },
+        {
+          "id": "solare_user",
+          "name": "账号1 用户名",
+          "val": "",
+          "type": "text",
+          "desc": "账号1 的用户名或邮箱；Cookie 为空或过期时自动登录拿新 Cookie"
+        },
+        {
+          "id": "solare_pass",
+          "name": "账号1 密码",
+          "val": "",
+          "type": "password",
+          "desc": "账号1 的密码；只保存在手机本地，登录失败会通知你"
+        },
+        {
+          "id": "solare_cookie2",
+          "name": "账号2 Cookie",
+          "val": "",
+          "type": "textarea",
+          "desc": "第 2 个 Solare 账号的 Cookie"
+        },
+        {
+          "id": "solare_name2",
+          "name": "账号2 名称",
+          "val": "",
+          "type": "text",
+          "desc": "通知里显示的名字，不填显示“账号2”"
+        },
+        {
+          "id": "solare_user2",
+          "name": "账号2 用户名",
+          "val": "",
+          "type": "text",
+          "desc": "账号2 的用户名或邮箱；Cookie 为空或过期时自动登录拿新 Cookie"
+        },
+        {
+          "id": "solare_pass2",
+          "name": "账号2 密码",
+          "val": "",
+          "type": "password",
+          "desc": "账号2 的密码；只保存在手机本地，登录失败会通知你"
+        },
+        {
+          "id": "solare_cookie3",
+          "name": "账号3 Cookie",
+          "val": "",
+          "type": "textarea",
+          "desc": "第 3 个 Solare 账号的 Cookie"
+        },
+        {
+          "id": "solare_name3",
+          "name": "账号3 名称",
+          "val": "",
+          "type": "text",
+          "desc": "通知里显示的名字，不填显示“账号3”"
+        },
+        {
+          "id": "solare_user3",
+          "name": "账号3 用户名",
+          "val": "",
+          "type": "text",
+          "desc": "账号3 的用户名或邮箱；Cookie 为空或过期时自动登录拿新 Cookie"
+        },
+        {
+          "id": "solare_pass3",
+          "name": "账号3 密码",
+          "val": "",
+          "type": "password",
+          "desc": "账号3 的密码；只保存在手机本地，登录失败会通知你"
+        },
+        {
+          "id": "solare_accounts",
+          "name": "多账号",
+          "val": "",
+          "type": "textarea",
+          "desc": "多账号：每行一个完整 Cookie，不限个数；也可以每行一个 用户名；密码（自动登录），或 名字；用户名；密码；想改通知里的名字就在行首加 名字和一个中文分号，如 小号；Cookie（以前 名字| 的写法也还能用）"
+        },
+        {
+          "id": "solare_time_enabled",
+          "name": "启用自定义签到时间",
+          "val": "",
+          "type": "boolean",
+          "desc": "默认关闭（每天 09:00 签到）。打开后按下面选的时间签到；关闭则恢复 09:00"
+        },
+        {
+          "id": "solare_time_mode",
+          "name": "签到时间模式",
+          "val": "",
+          "type": "selects",
+          "desc": "指定时间：每天在固定时间签到；时间区间随机：每天在区间内随机一个时间签到",
+          "items": [
+            {
+              "key": "fixed",
+              "label": "指定时间"
+            },
+            {
+              "key": "random",
+              "label": "时间区间随机"
+            }
+          ]
+        },
+        {
+          "id": "solare_time",
+          "name": "指定签到时间",
+          "val": "",
+          "type": "text",
+          "desc": "指定时间模式用，格式 HH:MM，如 09:30；不填或格式不对按 09:00"
+        },
+        {
+          "id": "solare_time_range",
+          "name": "签到时间区间",
+          "val": "",
+          "type": "text",
+          "desc": "时间区间随机模式用，格式 HH:MM-HH:MM，如 08:00-10:00；不填或格式不对按 09:00"
+        }
+      ],
+      "icons": [
+        "https://me.solare.cc/favicon.svg"
+      ],
+      "descs_html": [
+        "Solare每日签到领 Sun：每天先查 Sun 余额和可领时间，到了时间就领 +5 Sun，连签最高 +60%（7 天）。每天自动签到一次。",
+        "签到时间：默认每天 09:00；打开下面的「启用自定义签到时间」，可以指定时间（如 09:30）或在时间区间内随机（如 08:00-10:00）。",
+        "账号密码登录：Cookie 为空或过期时，自动用下面「账号1 用户名」「账号1 密码」等栏位登录拿新 Cookie；多账号也可以每行写 用户名；密码。",
+        "Cookie 抓取（备用）：打开控制台 https://me.solare.cc/ 一次自动抓取 Cookie（只存账号1）。",
+        "通知里的账号名字可以在下面「账号1 名称」等栏位自定义，不填显示 账号1/2/3；通知里会显示领到的 Sun 和余额。",
+        "手动签到去 Loon「脚本」里点「手动运行一次」，或打开插件的「手动运行一次」开关（跑完记得关）。",
+        "Loon 插件：<a href=\"loon://import?plugin=https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-solare/SolareCheckin.plugin\">点击安装 Loon 插件</a>"
+      ]
+    },
+    {
       "id": "xream-gist",
       "name": "Gist 备份",
       "keys": [
