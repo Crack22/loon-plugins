@@ -37,8 +37,21 @@ loon-plugins/
 | X 网页版会员标签页 | X 网页版会员标签页 | — | [一键安装](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-x/XWebEnhance.plugin) |
 | lume 相机 | Lume 相机 VIP 验证响应修改 | — | [一键安装](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-lume/LumeCamera.plugin) |
 | 同步 Git Secrets | 把 BoxJs 里的签到账号同步到 GitHub Secrets | 手动 | [一键安装](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-gh-sync/GitHubSecretsSync.plugin) |
+| NetECG 流量心电图 | 把 Loon 运行模式 / 策略组 / 选中节点上报给 Scripting 的 NetECG 页面，并回传实时网速做高速提醒（配套 Scripting 心电图组件） | 每 15 秒 | [一键安装](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-netecg/NetECG.plugin) |
 
 安装方法：点「一键安装」打开插件文件，复制地址栏链接，在 Loon 里用「从链接导入」粘贴即可（GitHub 页面不支持直接跳到 Loon）。
+
+## NetECG 流量心电图
+
+配套的 Scripting 组件（手机流量「心电图」：三尺寸组件 + 锁屏实时活动 + 实时主页面 + Loon 桥接）也放在本仓库 `loon-netecg/` 里：
+
+- **Loon 插件**：[loon-netecg/NetECG.plugin](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-netecg/NetECG.plugin) · [一键安装（打开 Loon）](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FCrack22%2Floon-plugins%2Fmain%2Floon-netecg%2FNetECG.plugin)
+- **Scripting 组件**：[loon-netecg/NetECG-0.1.0.zip](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-netecg/NetECG-0.1.0.zip) · [一键导入 Scripting](https://www.scripting.fun/import_scripts/?urls=%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FCrack22%2Floon-plugins%2Fmain%2Floon-netecg%2FNetECG-latest.zip%22%5D) · 官网 https://crack22.github.io/scripting/netecg/
+- **截图**：[loon-netecg/preview.png](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-netecg/preview.png)（效果示意 · 示例数据）
+
+用法：在 Scripting 打开 NetECG 点「开始监测」（想锁屏看就打开「锁屏实时活动」），本页本地桥接 `127.0.0.1:18960` 保持开启；再在 Loon 导入并启用上面的插件，15 秒内 NetECG 页面与大号组件会显示「Loon 在线 · 分流 · 策略节点」。插件参数 `threshold`（KB/s）> 0 时，上下行合计超过阈值会发通知，点通知跳回 Scripting 看实时波形。
+
+> Loon 的脚本 API 不暴露系统流量计数，上下行数据来自 Scripting 读取的 iOS 网卡计数（`getifaddrs` 的 `ifi_ibytes / ifi_obytes`，整机所有 App）；Loon 插件负责状态上报与高速提醒联动。
 
 签到类插件支持多账号：Cookie 和账号密码二选一，Cookie 过期时有账号密码会自动重新登录。Cookie 和密码只保存在手机本地，不会上传。
 
