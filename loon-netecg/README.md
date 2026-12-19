@@ -8,12 +8,12 @@
 | --- | --- |
 | `NetECG.plugin` | Loon 插件（每 15 秒 + 网络变化时上报；参数 `port` / `threshold` / `script_name`） |
 | `netecg-bridge.js` | 插件调用的脚本（兼容旧语法字符串参数与对象参数） |
-| `NetECG-0.1.1.zip` / `NetECG-latest.zip` | 配套 Scripting 组件 v0.1.1（流量心电图：三尺寸 + 锁屏实时活动 + 主页面；修复 iOS 读不到网卡计数、支持选 Loon 策略组） |
+| `NetECG-0.1.2.zip` / `NetECG-latest.zip` | 配套 Scripting 组件 v0.1.2（流量心电图：三尺寸 + 锁屏实时活动 + 主页面；支持 iPhone 与 Scripting for Mac，修复 iOS 读不到网卡计数、支持选 Loon 策略组） |
 | `preview.png` | 组件效果示意（示例数据，非真机截图） |
 
 ## 安装
 
-1. **Scripting 组件**：导入 `NetECG-latest.zip`（或 [一键导入](https://www.scripting.fun/import_scripts/?urls=%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FCrack22%2Floon-plugins%2Fmain%2Floon-netecg%2FNetECG-latest.zip%22%5D)），打开 NetECG 点「开始监测」，保持页面打开（或在页面里打开「后台保持」）。
+1. **Scripting 组件（iPhone 或 Mac 版 Scripting）**：导入 `NetECG-latest.zip`（或 [一键导入](https://www.scripting.fun/import_scripts/?urls=%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FCrack22%2Floon-plugins%2Fmain%2Floon-netecg%2FNetECG-latest.zip%22%5D)），打开 NetECG 点「开始监测」，保持页面打开（或在页面里打开「后台保持」）。
 2. **Loon 插件**：在 Loon 中从链接导入
    `https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-netecg/NetECG.plugin`
    或打开 [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FCrack22%2Floon-plugins%2Fmain%2Floon-netecg%2FNetECG.plugin)，启用「NetECG 流量心电图 · Loon 桥接」。
