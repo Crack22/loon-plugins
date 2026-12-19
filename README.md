@@ -46,10 +46,10 @@ loon-plugins/
 配套的 Scripting 组件（手机流量「心电图」：三尺寸组件 + 锁屏实时活动 + 实时主页面 + Loon 桥接）也放在本仓库 `loon-netecg/` 里：
 
 - **Loon 插件**：[loon-netecg/NetECG.plugin](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-netecg/NetECG.plugin) · [一键安装（打开 Loon）](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FCrack22%2Floon-plugins%2Fmain%2Floon-netecg%2FNetECG.plugin)
-- **Scripting 组件**：[loon-netecg/NetECG-0.1.0.zip](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-netecg/NetECG-0.1.0.zip) · [一键导入 Scripting](https://www.scripting.fun/import_scripts/?urls=%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FCrack22%2Floon-plugins%2Fmain%2Floon-netecg%2FNetECG-latest.zip%22%5D) · 官网 https://crack22.github.io/scripting/netecg/
+- **Scripting 组件**：[loon-netecg/NetECG-0.1.1.zip](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-netecg/NetECG-0.1.1.zip) · [一键导入 Scripting](https://www.scripting.fun/import_scripts/?urls=%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FCrack22%2Floon-plugins%2Fmain%2Floon-netecg%2FNetECG-latest.zip%22%5D) · 官网 https://crack22.github.io/scripting/netecg/
 - **截图**：[loon-netecg/preview.png](https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-netecg/preview.png)（效果示意 · 示例数据）
 
-用法：在 Scripting 打开 NetECG 点「开始监测」（想锁屏看就打开「锁屏实时活动」），本页本地桥接 `127.0.0.1:18960` 保持开启；再在 Loon 导入并启用上面的插件，15 秒内 NetECG 页面与大号组件会显示「Loon 在线 · 分流 · 策略节点」。插件参数 `threshold`（KB/s）> 0 时，上下行合计超过阈值会发通知，点通知跳回 Scripting 看实时波形。
+用法：在 Scripting 打开 NetECG 点「开始监测」（想锁屏看就打开「锁屏实时活动」），本页本地桥接 `127.0.0.1:18960` 保持开启；再在 Loon 导入并启用上面的插件，15 秒内 NetECG 页面与大号组件会显示「Loon 在线 · 分流 · 策略节点」。在 NetECG 页面「Loon 联动」里可以点选 / 手填要显示哪个策略组（全球策略 / 节点选择 / 油管视频…），页面和大号组件会跟着你在 Loon 里的选择变（换组会立即补报一次）。插件参数 `threshold`（KB/s）> 0 时，上下行合计超过阈值会发通知，点通知跳回 Scripting 看实时波形。
 
 > Loon 的脚本 API 不暴露系统流量计数，上下行数据来自 Scripting 读取的 iOS 网卡计数（`getifaddrs` 的 `ifi_ibytes / ifi_obytes`，整机所有 App）；Loon 插件负责状态上报与高速提醒联动。
 

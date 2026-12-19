@@ -8,7 +8,7 @@
 | --- | --- |
 | `NetECG.plugin` | Loon 插件（每 15 秒 + 网络变化时上报；参数 `port` / `threshold` / `script_name`） |
 | `netecg-bridge.js` | 插件调用的脚本（兼容旧语法字符串参数与对象参数） |
-| `NetECG-0.1.0.zip` / `NetECG-latest.zip` | 配套 Scripting 组件（流量心电图：三尺寸 + 锁屏实时活动 + 主页面） |
+| `NetECG-0.1.1.zip` / `NetECG-latest.zip` | 配套 Scripting 组件 v0.1.1（流量心电图：三尺寸 + 锁屏实时活动 + 主页面；修复 iOS 读不到网卡计数、支持选 Loon 策略组） |
 | `preview.png` | 组件效果示意（示例数据，非真机截图） |
 
 ## 安装
@@ -17,7 +17,7 @@
 2. **Loon 插件**：在 Loon 中从链接导入
    `https://raw.githubusercontent.com/Crack22/loon-plugins/main/loon-netecg/NetECG.plugin`
    或打开 [一键安装](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FCrack22%2Floon-plugins%2Fmain%2Floon-netecg%2FNetECG.plugin)，启用「NetECG 流量心电图 · Loon 桥接」。
-3. 15 秒内 NetECG 页面和大号组件会出现「Loon 在线 · 分流 · 策略节点」。插件参数 `threshold`（KB/s）> 0 时，上下行合计超过阈值发通知（30 秒节流）。
+3. 15 秒内 NetECG 页面和大号组件会出现「Loon 在线 · 分流 · 策略节点」。在 NetECG 页面「Loon 联动」里点选 / 手填要显示哪个策略组（如 全球策略、节点选择、油管视频），页面与大号组件就跟着 Loon 里该组的当前选中项变化（换组会立即补报一次）。插件参数 `threshold`（KB/s）> 0 时，上下行合计超过阈值发通知（30 秒节流）。
 
 ## 说明
 
